@@ -1,0 +1,26 @@
+# Local development database.
+# Start:  podman compose up -d   (or: docker compose up -d)
+# Values come from .env (see .env.example).
+
+services:
+  db:
+    image: docker.io/library/postgres:18-alpine
+    container_name: homenet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # Only reachable from this machine, not from the rest of the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - homenet-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  homenet-db-data:
