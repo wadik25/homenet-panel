@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T23:30:00+01:00",
+  "title": "Design System: HomeNet Panel",
+  "extensions": {
+    "colorMeta": {
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(29.7% 0.008 264)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#222428",
+          "#3e4044",
+          "#5c5e61",
+          "#7f8083",
+          "#a3a4a7",
+          "#c9cacc",
+          "#eeeef0"
+        ]
+      },
+      "silver": {
+        "role": "neutral",
+        "displayName": "Silver",
+        "canonical": "oklch(88.8% 0.003 265)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#3f4040",
+          "#5d5d5e",
+          "#7f8081",
+          "#a4a4a6",
+          "#c9cacc",
+          "#edeef0"
+        ]
+      },
+      "signal-yellow": {
+        "role": "primary",
+        "displayName": "Signal Yellow",
+        "canonical": "oklch(86.1% 0.159 86)",
+        "tonalRamp": [
+          "#120900",
+          "#2d2207",
+          "#4f3d10",
+          "#735a19",
+          "#9d7b24",
+          "#c99e2f",
+          "#f7c23a",
+          "#ffe875"
+        ]
+      },
+      "signal-yellow-hover": {
+        "role": "primary",
+        "displayName": "Signal Yellow Hover"
+      },
+      "frame": {
+        "role": "neutral",
+        "displayName": "Frame Black"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised"
+      },
+      "raised-2": {
+        "role": "neutral",
+        "displayName": "Raised Two"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline"
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Muted Silver"
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Faint Silver"
+      },
+      "on-light": {
+        "role": "neutral",
+        "displayName": "Ink on Yellow and Silver"
+      },
+      "signal-soft": {
+        "role": "primary",
+        "displayName": "Signal Wash"
+      },
+      "signal-line": {
+        "role": "primary",
+        "displayName": "Signal Edge"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Network fact figures on the overview, tabular."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The page title in the top bar."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel, detail, alert and person headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base UI text."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Tables, field labels, sub-lines, lists."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav group labels, tags, chips, legends, footnotes; sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 1px 2px rgb(0 0 0 / .18), 0 8px 24px -12px rgb(0 0 0 / .35)",
+        "purpose": "Floating chart tooltip only."
+      },
+      {
+        "name": "graph-halo",
+        "value": "0 0 0 4px #2b2d31",
+        "purpose": "Knockout ring in the sheet colour that separates node discs from link lines."
+      },
+      {
+        "name": "graph-halo-hub",
+        "value": "0 0 0 8px #2b2d31, 0 0 0 9px #3d4046",
+        "purpose": "Knockout plus hairline ring around the router hub."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Tooltip entry, switch knob, unknown-node pulse."
+      },
+      {
+        "name": "t-fast",
+        "value": "120ms",
+        "purpose": "Colour transitions on hover and state."
+      },
+      {
+        "name": "switch",
+        "value": "160ms",
+        "purpose": "Switch knob travel."
+      },
+      {
+        "name": "pulse",
+        "value": "1.6s ease-out x2, scale 1 to 1.7, opacity .7 to 0",
+        "purpose": "Unknown device announces itself twice when the graph opens, then stays still."
+      },
+      {
+        "name": "orbit-drift",
+        "value": "sin(t / 2600ms + phase) * 0.035 rad",
+        "purpose": "Slow drift of nodes along their ring; user toggle; off under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition none",
+        "purpose": "prefers-reduced-motion disables all motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "graph-stack",
+        "value": "1180px"
+      },
+      {
+        "name": "rail-to-topbar",
+        "value": "900px"
+      },
+      {
+        "name": "icon-nav",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled yellow action per area; verb plus object.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Gerät zuordnen</button>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 16px; border:1px solid var(--line-strong); border-radius:var(--r-control); background:transparent; color:var(--silver); font-family:'Hanken Grotesk',system-ui,sans-serif; font-size:14px; font-weight:600; white-space:nowrap; transition:background-color 120ms ease, border-color 120ms ease; } .ds-btn:active { transform:translateY(1px); } .ds-btn:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; } .ds-btn-primary { background:var(--yellow); border-color:var(--yellow); color:var(--on-yellow); } .ds-btn-primary:hover { background:#ffd45f; } @supports (corner-shape: squircle) { .ds-btn { corner-shape: squircle; } }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default outlined button beside the primary action.",
+      "html": "<button class=\"ds-btn\">Blockieren</button>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-btn { display:inline-flex; align-items:center; justify-content:center; height:38px; padding:0 16px; border:1px solid var(--line-strong); border-radius:var(--r-control); background:transparent; color:var(--silver); font-family:'Hanken Grotesk',system-ui,sans-serif; font-size:14px; font-weight:600; transition:background-color 120ms ease; } .ds-btn:hover { background:var(--raised); } .ds-btn:active { transform:translateY(1px); } .ds-btn:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; } @supports (corner-shape: squircle) { .ds-btn { corner-shape: squircle; } }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Borderless tertiary action in panel headers and graph tools.",
+      "html": "<button class=\"ds-btn-quiet\">Bewegung anhalten</button>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-btn-quiet { height:38px; padding:0 12px; border:1px solid transparent; border-radius:var(--r-control); background:transparent; color:var(--text-2); font-family:'Hanken Grotesk',system-ui,sans-serif; font-size:14px; font-weight:600; transition:background-color 120ms ease; } .ds-btn-quiet:hover { background:var(--raised); } .ds-btn-quiet:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; } @supports (corner-shape: squircle) { .ds-btn-quiet { corner-shape: squircle; } }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Recessed Frame well for names and settings.",
+      "html": "<label class=\"ds-field\">Name<input class=\"ds-input\" placeholder=\"z. B. Handy von Besuch\"></label>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-field { display:grid; gap:6px; font-family:'Hanken Grotesk',system-ui,sans-serif; font-size:13px; color:var(--text-2); } .ds-input { height:38px; padding:0 12px; background:var(--frame); border:1px solid var(--line); border-radius:var(--r-control); color:var(--silver); font:inherit; font-size:14px; } .ds-input::placeholder { color:var(--text-3); } .ds-input:focus-visible { outline:2px solid var(--yellow); outline-offset:1px; } @supports (corner-shape: squircle) { .ds-input { corner-shape: squircle; } }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Left rail items; active item takes the sheet colour; unknown count as yellow badge.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-a\"><svg viewBox=\"0 0 24 24\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></svg>Übersicht</a><a href=\"#\" class=\"ds-nav-a\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"4.5\" r=\"2.5\"/><path d=\"m10.2 6.3-3.9 3.9\"/><circle cx=\"4.5\" cy=\"12\" r=\"2.5\"/><path d=\"M7 12h10\"/><circle cx=\"19.5\" cy=\"12\" r=\"2.5\"/><path d=\"m13.8 17.7 3.9-3.9\"/><circle cx=\"12\" cy=\"19.5\" r=\"2.5\"/></svg>Netzwerk</a><a href=\"#\" class=\"ds-nav-a\"><svg viewBox=\"0 0 24 24\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></svg>Warnungen<span class=\"ds-badge\">1</span></a></nav>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-nav { display:flex; flex-direction:column; gap:2px; width:200px; padding:8px; background:var(--frame); font-family:'Hanken Grotesk',system-ui,sans-serif; font-size:14px; } .ds-nav-a { display:flex; align-items:center; gap:12px; height:38px; padding:0 12px; border:1px solid transparent; border-radius:var(--r-control); color:var(--text-2); text-decoration:none; transition:background-color 120ms ease, color 120ms ease; } .ds-nav-a svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; } .ds-nav-a:hover { background:var(--raised); color:var(--silver); } .ds-nav-a[aria-current=page] { background:var(--gray); border-color:var(--line); color:var(--silver); } .ds-nav-a:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; } .ds-badge { margin-left:auto; min-width:20px; height:20px; padding:0 6px; display:grid; place-items:center; border-radius:999px; background:var(--yellow); color:var(--on-yellow); font-size:12px; font-weight:650; } @supports (corner-shape: squircle) { .ds-nav-a { corner-shape: squircle; } }"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Pill tags; status inside the palette (silver dot, hollow ring, yellow unknown).",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-tag\"><i class=\"ds-dot\"></i>Online</span><span class=\"ds-tag ds-tag-off\"><i class=\"ds-dot ds-dot-off\"></i>Offline</span><span class=\"ds-tag ds-tag-unknown\"><i class=\"ds-dot ds-dot-unknown\"></i>Unbekannt</span></div>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-tags { display:flex; gap:8px; font-family:'Hanken Grotesk',system-ui,sans-serif; } .ds-tag { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 8px; border:1px solid var(--line); border-radius:999px; font-size:12px; color:var(--text-2); } .ds-tag-off { color:var(--text-3); } .ds-tag-unknown { border-color:var(--signal-line); background:var(--signal-soft); color:var(--yellow); } .ds-dot { width:8px; height:8px; border-radius:999px; background:var(--silver); } .ds-dot-off { background:transparent; box-shadow:inset 0 0 0 1.5px var(--text-3); } .ds-dot-unknown { background:var(--yellow); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Graphite panel on the graphite sheet, separated by a hairline; radius concentric to the sheet.",
+      "html": "<section class=\"ds-panel\"><h2>Top-Verbraucher</h2><p>Heute, Router-Zähler</p></section>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-panel { background:var(--gray); border:1px solid var(--line); border-radius:var(--r-panel); padding:16px; color:var(--silver); font-family:'Hanken Grotesk',system-ui,sans-serif; } .ds-panel h2 { margin:0; font-size:15px; font-weight:650; } .ds-panel p { margin:2px 0 0; font-size:13px; color:var(--text-2); } @supports (corner-shape: squircle) { .ds-panel { corner-shape: squircle; } }"
+    },
+    {
+      "name": "Device Discs",
+      "kind": "custom",
+      "refersTo": "device-node",
+      "description": "Signature figure: round disc with one stroke icon; online, offline (dashed), unknown (yellow ring), router hub (solid silver).",
+      "html": "<div class=\"ds-discs\"><span class=\"ds-disc ds-hub\"><svg viewBox=\"0 0 24 24\"><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\"/><path d=\"M6.01 18H6\"/><path d=\"M10.01 18H10\"/><path d=\"M15 10v4\"/><path d=\"M17.84 7.17a4 4 0 0 0-5.66 0\"/><path d=\"M20.66 4.34a8 8 0 0 0-11.31 0\"/></svg></span><span class=\"ds-disc\"><svg viewBox=\"0 0 24 24\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/></svg></span><span class=\"ds-disc ds-off\"><svg viewBox=\"0 0 24 24\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg></span><span class=\"ds-disc ds-unknown\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/></svg></span></div>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-discs { display:flex; align-items:center; gap:24px; padding:24px; background:var(--gray); } .ds-disc { width:52px; height:52px; border-radius:999px; display:grid; place-items:center; background:var(--raised); border:1px solid var(--line-strong); color:var(--silver); box-shadow:0 0 0 4px var(--gray); transition:border-color 120ms ease; } .ds-disc:hover { border-color:var(--silver); } .ds-disc svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; } .ds-off { background:var(--gray); border-style:dashed; color:var(--text-3); } .ds-unknown { border:1.5px solid var(--yellow); color:var(--yellow); background:var(--frame); } .ds-hub { width:76px; height:76px; background:var(--silver); color:var(--on-yellow); border:0; box-shadow:0 0 0 8px var(--gray), 0 0 0 9px var(--line); } .ds-hub svg { width:30px; height:30px; stroke-width:1.6; }"
+    },
+    {
+      "name": "Segmented Filter",
+      "kind": "custom",
+      "refersTo": "segmented-option-active",
+      "description": "Person filter; its outer radius computes outward from the control radius (+ border + 3px inset).",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"true\">Alle</button><button aria-pressed=\"false\">Maxim</button><button aria-pressed=\"false\">Lena</button><button aria-pressed=\"false\">Ohne Person</button></div>",
+      "css": ":host, :root { --gray:#2b2d31; --silver:#d9dadc; --yellow:#ffc93c; --frame:#1f2023; --raised:#33353a; --raised-2:#3a3d42; --line:#3d4046; --line-strong:#50535a; --text-2:#b0b2b7; --text-3:#9a9da3; --on-yellow:#1f2023; --signal-soft:rgb(255 201 60 / .12); --signal-line:rgb(255 201 60 / .38); --r-sheet:32px; --r-panel:max(calc(var(--r-sheet) - 1px - 24px), calc(var(--r-sheet) / 2)); --r-control:max(calc(var(--r-panel) - 1px - 16px), calc(var(--r-panel) / 2)); } @supports (corner-shape: squircle) { :host, :root { --r-sheet:40px; } } .ds-seg { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:calc(var(--r-control) + 1px + 3px); background:var(--frame); font-family:'Hanken Grotesk',system-ui,sans-serif; } .ds-seg button { height:30px; padding:0 12px; border:0; border-radius:var(--r-control); background:none; color:var(--text-2); font:inherit; font-size:13px; font-weight:550; } .ds-seg button[aria-pressed=true] { background:var(--raised-2); color:var(--silver); } .ds-seg button:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; } @supports (corner-shape: squircle) { .ds-seg, .ds-seg button { corner-shape: squircle; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Orbit",
+    "overview": "The home network is a small solar system. The router sits at the centre, every device circles it on the ring of its connection (LAN, 5 GHz, 2.4 GHz), and the whole interface is the calm night sky around that picture: graphite ground, silver type and hairlines, and one warm yellow that appears only when the owner has to act or when something unknown has entered the orbit. The panel is a tool for one person at a desktop PC who leaves it open in a tab, so it stays dense, legible and still; nothing moves or glows to earn attention.\n\nStructure is a darker frame holding a single inset work sheet. Everything nested inside that sheet (panels, then controls) follows one concentric radius rule, and rounded surfaces use squircle corners where the browser supports them. Depth comes from tonal steps of graphite and 1px hairlines, not from shadows. Round device discs with one stroke icon each are the recurring figure, on the graph, in the device table, in the ranking and in the alert list.\n\nThe owner pinned the palette, the radius rule, the squircle corners and the graph page. Confirmed rejections: purple or indigo accents, emojis, glow, glass cards, gradient buttons, green/red traffic-light status colours, and the category default of a grey admin table with a blue accent and a donut chart.",
+    "keyCharacteristics": [
+      "Dark only (`color-scheme: dark`): graphite sheet inside a darker frame.",
+      "Two main colours, Graphite and Silver; Yellow is a rationed signal.",
+      "Concentric radii from sheet to panel to control, with squircle corners.",
+      "Flat: depth by tone and hairline, one small shadow reserved for floating tooltips.",
+      "One family (Hanken Grotesk), tabular numerals for every figure.",
+      "Round device discs with a single Lucide-style stroke icon as the signature figure.",
+      "German UI copy."
+    ],
+    "rules": [
+      {
+        "name": "The Rationed Yellow Rule",
+        "body": "Yellow appears on exactly one filled primary action per area and on the unknown-device signal. Never on decoration, headings, icons for their own sake, charts of normal data, or a second button in the same area.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Traffic Light Rule",
+        "body": "Status stays inside the palette: online is a filled silver dot, offline is a hollow ring (dashed disc on the graph), unknown is yellow. No green, no red, no amber-for-warning.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Slop Rule",
+        "body": "No purple, violet or indigo; no emojis; no glow; no glass or blur cards; at most one gradient area per page, never on buttons or text (the current build uses none).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Hanken Grotesk only. Never add a display or mono face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number (counts, bytes, IPs, MACs, times) is set with tabular numerals so columns and live values do not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tone Not Shadow Rule",
+        "body": "Surfaces separate by graphite steps and hairlines. A shadow is allowed only on something that floats above content (tooltip).",
+        "section": "elevation"
+      },
+      {
+        "name": "The Concentric Corner Rule",
+        "body": "Nested corners are concentric: inner radius = outer radius − border − padding, but never below half of the outer radius. In CSS this is `max(calc(outer - border - padding), calc(outer / 2))`, chained sheet → panel → control. With squircle support the sheet is 40px, so panels compute to 20px and controls to 10px; without it the sheet is 32px, giving 16px and 8px. Under 900px the sheet is 24px (panel 12px, control 6px). A container that wraps controls computes outward the same way (segmented control: control radius + border + 3px inset). In Blazor or any other stack, derive inner radii from the parent with this formula instead of hard-coding them.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Squircle Rule",
+        "body": "Rounded surfaces and controls (sheet, panel, rail status card, nav item, button, search, kbd, segmented control and its options, select, input, tooltip) get `corner-shape: squircle` inside `@supports (corner-shape: squircle)`, with `border-radius` as the fallback. Circles and pills (device discs, avatars, dots, tags, chips, switches, rank tracks) stay plain round and never get squircle.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** build every screen from Graphite (#2B2D31) and Silver (#D9DADC), with Frame one step darker around the sheet.",
+      "**Do** keep Yellow (#FFC93C) to the single filled primary action per area and the unknown-device signal.",
+      "**Do** show status as silver dot (online), hollow ring (offline), yellow (unknown).",
+      "**Do** compute nested radii with `max(outer − border − padding, outer / 2)`: 40 → 20 → 10px with squircle, 32 → 16 → 8px without.",
+      "**Do** put `corner-shape: squircle` on rounded surfaces and controls behind `@supports`, with `border-radius` as fallback.",
+      "**Do** separate surfaces with tone and 1px hairlines; reserve the float shadow for tooltips.",
+      "**Do** draw devices and people as circles with one stroke icon from one icon family (Lucide, 1.75 stroke).",
+      "**Do** set every number in tabular figures and name its source and time range.",
+      "**Do** honour reduced motion: drift, pulse and transitions switch off."
+    ],
+    "donts": [
+      "**Don't** use green, red or any traffic-light colour for status.",
+      "**Don't** use purple, violet or indigo, or any accent outside the palette.",
+      "**Don't** use emojis, glow, glass or blur cards, or gradients on buttons or text.",
+      "**Don't** put a second yellow button in the same area or use yellow as decoration.",
+      "**Don't** hard-code an inner radius that ignores the concentric rule, and don't go below half the outer radius.",
+      "**Don't** apply squircle to circles or pills.",
+      "**Don't** add a second font family or uppercase tracked labels.",
+      "**Don't** fall back to the grey admin table with a blue accent and a donut chart."
+    ]
+  }
+}

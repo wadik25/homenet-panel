@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HomeNet Panel – Design-Mockup</title>
+  <link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"> <path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /> </symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"> <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"> <path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> </symbol>
+  <symbol id="i-cable" viewBox="0 0 24 24"> <path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" /> <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" /> <path d="M21 21v-2h-4" /> <path d="M3 5h4V3" /> <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" /> </symbol>
+  <symbol id="i-cast" viewBox="0 0 24 24"> <path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" /> <path d="M2 12a9 9 0 0 1 8 8" /> <path d="M2 16a5 5 0 0 1 4 4" /> <line x1="2" x2="2.01" y1="20" y2="20" /> </symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"> <path d="m9 18 6-6-6-6" /> </symbol>
+  <symbol id="i-circle-help" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /> </symbol>
+  <symbol id="i-clock-3" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16.5 12" /> </symbol>
+  <symbol id="i-gamepad-2" viewBox="0 0 24 24"> <line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /> </symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"> <path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" /> </symbol>
+  <symbol id="i-layout-dashboard" viewBox="0 0 24 24"> <rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /> </symbol>
+  <symbol id="i-monitor-smartphone" viewBox="0 0 24 24"> <path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" /> <path d="M10 19v-3.96 3.15" /> <path d="M7 19h5" /> <rect width="6" height="10" x="16" y="12" rx="2" /> </symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"> <rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /> </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"> <path d="M5 12h14" /> <path d="M12 5v14" /> </symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"> <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /> </symbol>
+  <symbol id="i-router" viewBox="0 0 24 24"> <rect width="20" height="8" x="2" y="14" rx="2" /> <path d="M6.01 18H6" /> <path d="M10.01 18H10" /> <path d="M15 10v4" /> <path d="M17.84 7.17a4 4 0 0 0-5.66 0" /> <path d="M20.66 4.34a8 8 0 0 0-11.31 0" /> </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"> <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"> <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /> </symbol>
+  <symbol id="i-shield-off" viewBox="0 0 24 24"> <path d="m2 2 20 20" /> <path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71" /> <path d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264" /> </symbol>
+  <symbol id="i-smartphone" viewBox="0 0 24 24"> <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /> </symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"> <rect width="16" height="20" x="4" y="2" rx="2" /> <path d="M12 6h.01" /> <circle cx="12" cy="14" r="4" /> <path d="M12 14h.01" /> </symbol>
+  <symbol id="i-tablet-smartphone" viewBox="0 0 24 24"> <rect width="10" height="14" x="3" y="8" rx="2" /> <path d="M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4" /> <path d="M8 18h.01" /> </symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"> <rect width="20" height="15" x="2" y="7" rx="2" ry="2" /> <polyline points="17 2 12 7 7 2" /> </symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24"> <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" /> </symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"> <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> </symbol>
+  <symbol id="i-waypoints" viewBox="0 0 24 24"> <circle cx="12" cy="4.5" r="2.5" /> <path d="m10.2 6.3-3.9 3.9" /> <circle cx="4.5" cy="12" r="2.5" /> <path d="M7 12h10" /> <circle cx="19.5" cy="12" r="2.5" /> <path d="m13.8 17.7 3.9-3.9" /> <circle cx="12" cy="19.5" r="2.5" /> </symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"> <path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"> <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </symbol>
+</svg>
+
+<div class="app">
+  <aside class="rail" aria-label="Hauptnavigation">
+    <a class="brand" href="#uebersicht" aria-label="HomeNet Panel, Übersicht">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="11" fill="none" stroke="#D9DADC" stroke-width="1.75"/>
+        <circle cx="16" cy="16" r="4.5" fill="#D9DADC"/>
+        <circle cx="23.8" cy="8.2" r="3.4" fill="#FFC93C" stroke="#1F2023" stroke-width="2"/>
+      </svg>
+      <span class="brand-name">HomeNet <span>Panel</span></span>
+    </a>
+
+    <nav class="nav">
+      <span class="nav-label">Netz</span>
+      <a href="#uebersicht" data-page="uebersicht"><svg class="i"><use href="#i-layout-dashboard"/></svg><span>Übersicht</span></a>
+      <a href="#netzwerk" data-page="netzwerk"><svg class="i"><use href="#i-waypoints"/></svg><span>Netzwerk</span></a>
+      <a href="#geraete" data-page="geraete"><svg class="i"><use href="#i-monitor-smartphone"/></svg><span>Geräte</span><span class="count num">11</span></a>
+      <a href="#personen" data-page="personen"><svg class="i"><use href="#i-users"/></svg><span>Personen</span><span class="count num">3</span></a>
+      <a href="#warnungen" data-page="warnungen"><svg class="i"><use href="#i-bell"/></svg><span>Warnungen</span><span class="count signal num" aria-label="1 offene Warnung">1</span></a>
+      <span class="nav-label">System</span>
+      <a href="#einstellungen" data-page="einstellungen"><svg class="i"><use href="#i-settings"/></svg><span>Einstellungen</span></a>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="source sq">
+        <div class="source-row"><span class="dot"></span><span>Starlink-Router verbunden</span></div>
+        <div class="source-row"><span class="dot"></span><span>Netz-Scan vor <span class="num" data-scan-age>12</span> s</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="sheet">
+    <header class="topbar">
+      <div>
+        <h1 data-title>Übersicht</h1>
+        <p class="sub" data-sub>Heimnetz 192.168.1.0/24 · Dienstag, 8. Dezember, 22:14</p>
+      </div>
+      <div class="topbar-actions">
+        <label class="search">
+          <svg class="i"><use href="#i-search"/></svg>
+          <span class="visually-hidden">Suchen</span>
+          <input type="search" placeholder="Gerät, IP, MAC suchen" data-search>
+          <span class="kbd" aria-hidden="true">/</span>
+        </label>
+        <span class="tag" title="Alle Werte in diesem Mockup sind erfunden">Beispieldaten</span>
+      </div>
+    </header>
+
+    <!-- Übersicht -->
+    <section class="page" id="page-uebersicht" aria-labelledby="h-uebersicht">
+      <h2 class="visually-hidden" id="h-uebersicht">Übersicht</h2>
+
+      <div class="panel facts" data-facts></div>
+
+      <div class="panel alert" data-alert></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Datenverbrauch heute</h2>
+            <span class="muted">Download je Stunde, alle Geräte</span>
+            <button class="btn quiet end" type="button" data-chart-toggle aria-pressed="false">Als Tabelle</button>
+          </div>
+          <div data-chart></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Größte Verbraucher</h2>
+            <span class="muted">heute, Download</span>
+          </div>
+          <ol class="rank" data-rank></ol>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Ereignisse</h2>
+          <span class="muted">letzte 24 Stunden</span>
+          <a class="btn quiet end" href="#warnungen">Alle Warnungen</a>
+        </div>
+        <ul class="events" data-events></ul>
+      </div>
+    </section>
+
+    <!-- Netzwerk -->
+    <section class="page" id="page-netzwerk" aria-labelledby="h-netzwerk">
+      <h2 class="visually-hidden" id="h-netzwerk">Netzwerk</h2>
+      <div class="graph-wrap">
+        <div class="panel graph-panel">
+          <div class="graph-tools">
+            <div class="segmented" role="group" aria-label="Nach Person filtern" data-person-filter>
+              <button type="button" aria-pressed="true" data-person="alle">Alle</button>
+              <button type="button" aria-pressed="false" data-person="Maxim">Maxim</button>
+              <button type="button" aria-pressed="false" data-person="Lena">Lena</button>
+              <button type="button" aria-pressed="false" data-person="Familie">Familie</button>
+              <button type="button" aria-pressed="false" data-person="—">Ohne Person</button>
+            </div>
+            <div class="legend" aria-hidden="true">
+              <span><i class="lan"></i>LAN</span>
+              <span><i></i>WLAN</span>
+              <span><span class="dot signal"></span>unbekannt</span>
+              <span><span class="dot off"></span>offline</span>
+            </div>
+            <button class="btn quiet" type="button" data-motion aria-pressed="true">Bewegung anhalten</button>
+          </div>
+          <div class="graph-scroll">
+            <div class="graph" data-graph>
+              <svg class="lines" data-lines aria-hidden="true"></svg>
+            </div>
+          </div>
+          <p class="scroll-hint">Seitlich wischen, um alle Geräte zu sehen.</p>
+          <p class="graph-foot">Linienstärke = aktueller Durchsatz · Ringe nach Verbindung</p>
+        </div>
+        <aside class="panel detail" data-detail aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- Geräte -->
+    <section class="page" id="page-geraete" aria-labelledby="h-geraete">
+      <h2 class="visually-hidden" id="h-geraete">Geräte</h2>
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Nach Status filtern" data-status-filter>
+          <button type="button" aria-pressed="true" data-status="alle">Alle <span class="num faint">11</span></button>
+          <button type="button" aria-pressed="false" data-status="online">Online <span class="num faint">9</span></button>
+          <button type="button" aria-pressed="false" data-status="offline">Offline <span class="num faint">2</span></button>
+          <button type="button" aria-pressed="false" data-status="unbekannt">Unbekannt <span class="num faint">1</span></button>
+        </div>
+        <span class="end" data-table-count></span>
+      </div>
+      <p class="scroll-hint flush">Tabelle seitlich wischen für IP, MAC und Verbrauch.</p>
+      <div class="panel table-wrap">
+        <table data-table>
+          <thead>
+            <tr>
+              <th><button type="button" data-sort="name">Gerät</button></th>
+              <th><button type="button" data-sort="person">Person</button></th>
+              <th><button type="button" data-sort="ip">IP</button></th>
+              <th><button type="button" data-sort="mac">MAC</button></th>
+              <th><button type="button" data-sort="conn">Verbindung</button></th>
+              <th><button type="button" data-sort="signal">Signal</button></th>
+              <th class="r" aria-sort="descending"><button type="button" data-sort="down">Heute <svg class="i"><use href="#i-arrow-down"/></svg></button></th>
+              <th><button type="button" data-sort="seen">Zuletzt gesehen</button></th>
+              <th><button type="button" data-sort="status">Status</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Personen -->
+    <section class="page" id="page-personen" aria-labelledby="h-personen">
+      <h2 class="visually-hidden" id="h-personen">Personen</h2>
+      <div class="toolbar">
+        <span class="muted">Geräte nach Personen gruppiert. Geteilte Geräte stehen unter „Familie“.</span>
+        <button class="btn push" type="button"><svg class="i"><use href="#i-user-plus"/></svg>Person anlegen</button>
+      </div>
+      <div class="people" data-people></div>
+    </section>
+
+    <!-- Warnungen -->
+    <section class="page" id="page-warnungen" aria-labelledby="h-warnungen">
+      <h2 class="visually-hidden" id="h-warnungen">Warnungen</h2>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Verlauf</h2><span class="muted">offen und erledigt</span></div>
+          <ul class="alert-list" data-alerts></ul>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Regeln</h2><span class="muted">wann das Panel warnt</span></div>
+          <div class="rules" data-rules></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Einstellungen -->
+    <section class="page" id="page-einstellungen" aria-labelledby="h-einstellungen">
+      <h2 class="visually-hidden" id="h-einstellungen">Einstellungen</h2>
+      <form class="panel" onsubmit="return false">
+        <div class="panel-head"><h2>Datenquellen</h2><span class="muted">woher das Panel seine Werte holt</span></div>
+        <div class="form-grid">
+          <label class="field">Router-Adresse (gRPC)
+            <input class="input num" value="192.168.1.1:9000">
+          </label>
+          <label class="field">Subnetz für den Scan
+            <input class="input num" value="192.168.1.0/24">
+          </label>
+          <label class="field">Scan-Intervall
+            <select class="select">
+              <option>alle 30 Sekunden</option>
+              <option selected>jede Minute</option>
+              <option>alle 5 Minuten</option>
+            </select>
+          </label>
+          <label class="field">Verlauf aufbewahren
+            <select class="select">
+              <option>30 Tage</option>
+              <option selected>90 Tage</option>
+              <option>1 Jahr</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="button">Verbindung testen</button>
+          <button class="btn primary" type="submit">Einstellungen speichern</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div class="tooltip" role="tooltip" data-tooltip></div>
+<script src="app.js"></script>
+</body>
+</html>
