@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HomeNet.Domain/HomeNet.Domain.csproj" />
+    <Project Path="src/HomeNet.Infrastructure/HomeNet.Infrastructure.csproj" />
+    <Project Path="src/HomeNet.Web/HomeNet.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HomeNet.Tests/HomeNet.Tests.csproj" />
+  </Folder>
+</Solution>

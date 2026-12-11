@@ -1,0 +1,66 @@
+// Minimal, self-written description of the Starlink router's local gRPC API.
+// It only contains the messages and field numbers HomeNet Panel needs. The numbers were read
+// from the router's own server reflection (192.168.1.1:9000). The API is unofficial and can
+// change with a firmware update.
+syntax = "proto3";
+
+package SpaceX.API.Device;
+
+option csharp_namespace = "HomeNet.Infrastructure.Starlink.Protos";
+
+service Device {
+  rpc Handle (Request) returns (Response);
+}
+
+message Request {
+  uint64 id = 1;
+  WifiGetClientsRequest wifi_get_clients = 3002;
+}
+
+message Response {
+  uint64 id = 1;
+  WifiGetClientsResponse wifi_get_clients = 3002;
+}
+
+message WifiGetClientsRequest {
+}
+
+message WifiGetClientsResponse {
+  repeated WifiClient clients = 1;
+}
+
+message WifiClient {
+  enum Interface {
+    UNKNOWN = 0;
+    ETH = 1;
+    RF_2GHZ = 2;
+    RF_5GHZ = 3;
+    RF_5GHZ_HIGH = 4;
+  }
+
+  enum Role {
+    ROLE_UNKNOWN = 0;
+    CLIENT = 1;
+    REPEATER = 2;
+    CONTROLLER = 3;
+  }
+
+  message RxStats {
+    uint64 bytes = 1;
+  }
+
+  message TxStats {
+    uint64 bytes = 1;
+  }
+
+  string name = 1;
+  string mac_address = 2;
+  string ip_address = 3;
+  float signal_strength = 4;
+  RxStats rx_stats = 5;
+  TxStats tx_stats = 6;
+  uint32 associated_time_s = 7;
+  Interface iface = 9;
+  Role role = 14;
+  string given_name = 31;
+}

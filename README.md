@@ -4,7 +4,7 @@
 
 A self-hosted dashboard for the home network, built with C# and .NET. It shows which devices are online and how much data each one uses, warns about unknown devices and lets you group devices by person.
 
-> **Status:** Planning. The architecture is being designed. No application code yet.
+> **Status:** Backend, first slice. Devices are discovered, enriched with router data, stored in PostgreSQL and exposed through a small JSON API. The Blazor frontend follows ([design mockup](docs/design/mockup/index.html)).
 
 ## Goals
 
@@ -17,41 +17,89 @@ A self-hosted dashboard for the home network, built with C# and .NET. It shows w
 
 | Part | Technology |
 |---|---|
-| Backend | C#, .NET 10 |
-| Database | PostgreSQL 18 |
+| Backend | C#, .NET 10, ASP.NET Core Minimal API |
+| Database | PostgreSQL 18, Entity Framework Core 10 (Npgsql) |
+| Router access | gRPC (Grpc.Net.Client) |
+| Tests | xUnit v3 |
+| Frontend (planned) | Blazor |
 | Local infrastructure | Podman or Docker (Compose) |
 
-## Data sources
+## How it works
 
-- **Network scan:** ARP, ping and mDNS on the local subnet. Works with any router.
-- **Router API:** Starlink routers expose a local gRPC API with connected clients, signal strength and byte counters per device. Other routers can be added as separate data sources later.
+Every 60 seconds a background worker collects observations from all data sources, merges them per device and updates the database.
+
+```
+NetworkScanner ─┐
+                ├─► ObservationMerger ─► DeviceTracker ─► PostgreSQL ─► /api/...
+StarlinkRouter ─┘     (one sighting         (new device → alert,
+                       per MAC)              usage per hour)
+```
+
+### Data sources
+
+- **Network scan (any router):** sends one small UDP packet to every address in the subnet. The kernel then has to resolve each address via ARP, and the answers land in the neighbour table (`ip neigh`). The scanner reads that table twice. Only entries in state `REACHABLE` count as "present"; older entries (`STALE`) are used only to match IP and MAC. No root rights are needed.
+- **Starlink router (optional):** the router has a local gRPC API (`192.168.1.1:9000`) with the connected clients, Wi-Fi band, signal strength and byte counters per device. The project contains its own minimal `.proto` with only the fields it uses.
+
+### Findings about the Starlink API
+
+- **Masked MAC addresses:** the router only returns the first half of each client MAC (`aa:bb:cc:XX:XX:XX`). The merger therefore matches router entries to scan results by IP address plus MAC prefix and discards entries that cannot be matched unambiguously.
+- **Counter direction:** `rx_stats` is what the client *downloads*, `tx_stats` what it uploads. Verified with a 30 MB test download.
+- **Counters lag and reset:** the values are 20–40 seconds behind and start at zero on every reconnect. Usage is therefore the difference between two readings, and a smaller value counts as a reset.
+
+### Domain rules
+
+- A device is identified by its MAC address. Phones often use a private (randomised) MAC per network; the panel flags these.
+- A device is **online** if it was seen in the last 5 minutes.
+- A new MAC creates an open **alert** until the device is identified (name and optionally a person).
+- Usage is stored in hourly buckets (UTC) per device.
+
+## API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/devices` | all devices with status, connection, signal and today's usage |
+| `GET /api/usage/today` | total usage today, per hour |
+| `GET /api/alerts` | open alerts |
 
 ## Getting started
 
-Requirements: [.NET SDK 10](https://dotnet.microsoft.com/download) and Podman or Docker with Compose.
+Requirements: [.NET SDK 10](https://dotnet.microsoft.com/download) and Podman or Docker with Compose. Network scanning uses `ip neigh`, so it runs on Linux.
 
 ```bash
 # 1. Create your local configuration (never committed)
 cp .env.example .env
-# then set your own POSTGRES_PASSWORD in .env
+# then set your own POSTGRES_PASSWORD and your SCAN_SUBNET in .env
 
 # 2. Start the database
 podman compose up -d      # or: docker compose up -d
+
+# 3. Create the tables
+dotnet tool restore
+dotnet ef database update -p src/HomeNet.Infrastructure -s src/HomeNet.Web
+
+# 4. Start the backend (http://localhost:5100/api/devices)
+dotnet run --project src/HomeNet.Web
+
+# Tests
+dotnet test
 ```
 
-The database only listens on `127.0.0.1`, so it is not reachable from other devices on the network.
+The database only listens on `127.0.0.1`, so it is not reachable from other devices on the network. Without a Starlink router, set `STARLINK_ROUTER_ADDRESS=` (empty) in `.env`.
 
 ## Project structure
 
 ```
 homenet-panel/
-├── docs/            architecture and design drawings
-├── compose.yaml     local PostgreSQL
-├── .env.example     configuration template
-└── global.json      pinned .NET SDK version
+├── src/
+│   ├── HomeNet.Domain/          entities and rules, no dependencies
+│   ├── HomeNet.Infrastructure/  database, network scanner, Starlink client, background worker
+│   └── HomeNet.Web/             ASP.NET Core host and API endpoints
+├── tests/HomeNet.Tests/         unit tests
+├── docs/design/                 design mockup and sketches
+├── compose.yaml                 local PostgreSQL
+├── .env.example                 configuration template
+└── global.json                  pinned .NET SDK version
 ```
-
-The .NET solution follows once the architecture is final.
 
 ## Privacy
 
