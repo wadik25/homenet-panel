@@ -34,7 +34,7 @@ public sealed class HomeNetDbContext(DbContextOptions<HomeNetDbContext> options)
             // IPAddress maps to PostgreSQL's inet type.
             device.Property(d => d.LastIpAddress);
             device.Property(d => d.ReportedName).HasMaxLength(200);
-            device.Property(d => d.CustomName).HasMaxLength(200);
+            device.Property(d => d.CustomName).HasMaxLength(Device.MaxNameLength);
             device.Property(d => d.Connection).HasConversion<string>().HasMaxLength(20);
             device.HasOne(d => d.Person).WithMany(p => p.Devices).HasForeignKey(d => d.PersonId).OnDelete(DeleteBehavior.SetNull);
             device.Ignore(d => d.DisplayName);
@@ -44,7 +44,8 @@ public sealed class HomeNetDbContext(DbContextOptions<HomeNetDbContext> options)
         modelBuilder.Entity<Person>(person =>
         {
             person.HasKey(p => p.Id);
-            person.Property(p => p.Name).HasMaxLength(100);
+            person.Property(p => p.Name).HasMaxLength(Person.MaxNameLength);
+            person.HasIndex(p => p.Name).IsUnique();
             person.Navigation(p => p.Devices).UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 

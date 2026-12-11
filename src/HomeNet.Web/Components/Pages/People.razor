@@ -1,0 +1,207 @@
+@page "/personen"
+@inherits LivePage
+@inject PanelQueries Queries
+@inject PanelCommands Commands
+@inject IdentifyDialogService Dialogs
+@inject DeviceIcons Icons
+
+<PageTitle>Personen · HomeNet Panel</PageTitle>
+
+<PageHeader Title="Personen" Sub="Geräte nach Personen gruppiert" />
+
+<section class="page" aria-label="Personen">
+    <div class="toolbar">
+        <span class="muted">Ein Gerät gehört zu höchstens einer Person. Geteilte Geräte passen gut zu einer Person „Familie“.</span>
+        @if (!_creating)
+        {
+            <button class="btn push" type="button" @onclick="StartCreate"><Icon Name="user-plus" />Person anlegen</button>
+        }
+    </div>
+
+    @if (_creating)
+    {
+        <form class="panel" @onsubmit="CreateAsync">
+            <div class="panel-head"><h2>Neue Person</h2><span class="muted">Danach Geräte über „Zuordnen“ verknüpfen</span></div>
+            <div class="person-form">
+                <label class="field">
+                    Name
+                    <input class="input" @bind="_newName" @ref="_newInput" maxlength="@HomeNet.Domain.People.Person.MaxNameLength" placeholder="z. B. Lena" autocomplete="off" />
+                </label>
+                <div class="field">
+                    <span aria-hidden="true">&nbsp;</span>
+                    <div class="field-row">
+                        <button class="btn" type="button" @onclick="() => _creating = false">Abbrechen</button>
+                        <button class="btn primary" type="submit">Person speichern</button>
+                    </div>
+                </div>
+            </div>
+            @if (_createError is not null)
+            {
+                <p class="error form-error" role="alert"><Icon Name="circle-alert" />@_createError</p>
+            }
+        </form>
+    }
+
+    <div class="people">
+        @foreach (var person in _people)
+        {
+            var devices = _devices.Where(d => d.PersonId == person.Id).ToList();
+            <div class="panel">
+                <div class="person-head">
+                    <span class="avatar" aria-hidden="true">@Initial(person.Name)</span>
+                    <div>
+                        @if (_renaming == person.Id)
+                        {
+                            <form class="field-row" @onsubmit="() => RenameAsync(person.Id)">
+                                <label class="visually-hidden" for="rename-@person.Id">Neuer Name</label>
+                                <input id="rename-@person.Id" class="input" @bind="_renameText" @ref="_renameInput" maxlength="@HomeNet.Domain.People.Person.MaxNameLength" autocomplete="off" />
+                                <button class="btn sm icon" type="submit" aria-label="Namen speichern"><Icon Name="check" /></button>
+                                <button class="btn quiet sm icon" type="button" aria-label="Umbenennen abbrechen" @onclick="() => _renaming = null"><Icon Name="x" /></button>
+                            </form>
+                        }
+                        else
+                        {
+                            <h2>@person.Name</h2>
+                            <p>@Format.Count(person.DeviceCount, "Gerät", "Geräte") · @person.OnlineCount online</p>
+                        }
+                    </div>
+                    @if (_renaming != person.Id)
+                    {
+                        <div class="end">
+                            <span class="usage num">@Format.Bytes(person.TodayDownloadBytes)<br /><span class="faint">heute</span></span>
+                            <button class="btn quiet sm icon" type="button" aria-label="@person.Name umbenennen" @onclick="() => StartRename(person)"><Icon Name="pencil" /></button>
+                            <button class="btn quiet sm icon" type="button" aria-label="@person.Name löschen" @onclick="() => _deleting = person.Id"><Icon Name="trash-2" /></button>
+                        </div>
+                    }
+                </div>
+                @if (_renaming == person.Id && _renameError is not null)
+                {
+                    <p class="error person-error" role="alert"><Icon Name="circle-alert" />@_renameError</p>
+                }
+
+                <DeviceChips Devices="devices" Empty="Noch keine Geräte zugeordnet." />
+
+                @if (_deleting == person.Id)
+                {
+                    <div class="confirm" role="alert">
+                        <span>@person.Name löschen? Die Geräte bleiben bekannt, nur ohne Person.</span>
+                        <button class="btn sm" type="button" @onclick="() => _deleting = null">Behalten</button>
+                        <button class="btn sm" type="button" @onclick="() => DeleteAsync(person.Id)">Löschen</button>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (_unassigned.Count > 0)
+        {
+            <div class="panel">
+                <div class="person-head">
+                    <span class="avatar ghost" aria-hidden="true"><Icon Name="users" /></span>
+                    <div>
+                        <h2>Ohne Person</h2>
+                        <p>@Format.Count(_unassigned.Count, "Gerät", "Geräte") · zum Zuordnen anklicken</p>
+                    </div>
+                </div>
+                <DeviceChips Devices="_unassigned" />
+            </div>
+        }
+    </div>
+
+    @if (_people.Count == 0 && !_creating)
+    {
+        <p class="empty"><b>Noch keine Personen</b>Leg Personen an, um Geräte zu gruppieren und zu sehen, wer wie viel verbraucht.</p>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<PersonRow> _people = [];
+    private IReadOnlyList<DeviceRow> _devices = [];
+    private List<DeviceRow> _unassigned = [];
+
+    private bool _creating;
+    private string? _newName;
+    private string? _createError;
+    private ElementReference _newInput;
+    private bool _focusNew;
+
+    private Guid? _renaming;
+    private string? _renameText;
+    private string? _renameError;
+    private ElementReference _renameInput;
+    private bool _focusRename;
+
+    private Guid? _deleting;
+
+    protected override async Task LoadAsync()
+    {
+        _people = await Queries.GetPeopleAsync();
+        _devices = await Queries.GetDevicesAsync();
+        _unassigned = _devices.Where(d => d.PersonId is null).ToList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusNew)
+        {
+            _focusNew = false;
+            await _newInput.FocusAsync();
+        }
+
+        if (_focusRename)
+        {
+            _focusRename = false;
+            await _renameInput.FocusAsync();
+        }
+    }
+
+    private static string Initial(string name) => name.Trim()[..1].ToUpperInvariant();
+
+    private void StartCreate()
+    {
+        _creating = true;
+        _newName = null;
+        _createError = null;
+        _focusNew = true;
+    }
+
+    private async Task CreateAsync()
+    {
+        var result = await Commands.CreatePersonAsync(_newName ?? "");
+        if (result.Succeeded)
+        {
+            _creating = false;
+        }
+        else
+        {
+            _createError = result.Error;
+        }
+    }
+
+    private void StartRename(PersonRow person)
+    {
+        _renaming = person.Id;
+        _renameText = person.Name;
+        _renameError = null;
+        _deleting = null;
+        _focusRename = true;
+    }
+
+    private async Task RenameAsync(Guid id)
+    {
+        var result = await Commands.RenamePersonAsync(id, _renameText ?? "");
+        if (result.Succeeded)
+        {
+            _renaming = null;
+        }
+        else
+        {
+            _renameError = result.Error;
+        }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        _deleting = null;
+        await Commands.DeletePersonAsync(id);
+    }
+}

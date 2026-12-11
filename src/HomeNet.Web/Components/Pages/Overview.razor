@@ -1,0 +1,195 @@
+@page "/"
+@inherits LivePage
+@inject PanelQueries Queries
+@inject PanelCommands Commands
+@inject IdentifyDialogService Dialogs
+@inject DeviceIcons Icons
+@inject Microsoft.Extensions.Options.IOptions<HomeNet.Infrastructure.Configuration.HomeNetOptions> Options
+
+<PageTitle>Übersicht · HomeNet Panel</PageTitle>
+
+<PageHeader Title="Übersicht" Sub="@($"Heimnetz {Options.Value.ScanSubnet} · {Format.LongDate(Now)}")" />
+
+@if (_data is null)
+{
+    return;
+}
+
+<section class="page" aria-label="Übersicht">
+    <div class="panel facts">
+        <div class="fact">
+            <span class="fact-label"><span class="dot"></span>Geräte online</span>
+            <span class="fact-value num">@_online.Count <small>von @_data.Devices.Count</small></span>
+            <span class="fact-note">@OfflineNote</span>
+        </div>
+        <div class="fact">
+            <span class="fact-label"><span class="dot @(_unknown.Count > 0 ? "signal" : "off")"></span>Unbekannt</span>
+            <span class="fact-value num">@_unknown.Count</span>
+            <span class="fact-note">@(_unknown.Count == 0 ? "alle Geräte zugeordnet" : $"davon {_unknown.Count(d => d.Status == DeviceStatus.Online)} gerade online")</span>
+        </div>
+        <div class="fact">
+            <span class="fact-label"><Icon Name="arrow-down" />Verbrauch heute</span>
+            <span class="fact-value num">@ValueOf(_data.Usage.DownloadBytes) <small>@UnitOf(_data.Usage.DownloadBytes)</small></span>
+            <span class="fact-note">Download seit 0 Uhr · Upload @Format.Bytes(_data.Usage.UploadBytes)</span>
+        </div>
+        <div class="fact">
+            <span class="fact-label"><Icon Name="router" />Letzte Messung</span>
+            @if (_data.LastCollectedAt is { } last)
+            {
+                <span class="fact-value num">@Format.Clock(last) <small>Uhr</small></span>
+                <span class="fact-note">alle @((int)Options.Value.ScanInterval.TotalSeconds) s · Netz-Scan und Router</span>
+            }
+            else
+            {
+                <span class="fact-value num">–</span>
+                <span class="fact-note">die erste Messung läuft gerade</span>
+            }
+        </div>
+    </div>
+
+    @if (_spotlight is { } u)
+    {
+        var alert = _data.Alerts.FirstOrDefault(a => a.DeviceId == u.Id);
+        <div class="panel alert">
+            <svg class="mini-orbit" viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="ring" cx="38" cy="38" r="15" /><circle class="ring" cx="38" cy="38" r="25" /><circle class="ring" cx="38" cy="38" r="35" />
+                <circle class="peer" cx="27.4" cy="27.4" r="2.5" /><circle class="peer" cx="17" cy="56" r="2.5" /><circle class="peer" cx="41" cy="3.2" r="2.5" />
+                <circle class="hub" cx="38" cy="38" r="6" />
+                <circle class="new" cx="63" cy="38" r="5" />
+            </svg>
+            <div>
+                <h2>Unbekanntes Gerät @DeviceLook.Where(u.Connection)@(u.Status == DeviceStatus.Offline ? ", gerade offline" : null)</h2>
+                <p>
+                    @u.Name ist seit @Format.When(u.FirstSeen, Now) im Netz und keiner Person zugeordnet.
+                    @if (u.HasPrivateMac)
+                    {
+                        <text> Die MAC-Adresse ist privat, der Hersteller lässt sich nicht ablesen.</text>
+                    }
+                </p>
+                <div class="alert-facts num">
+                    <span>IP <b>@(u.IpAddress ?? "–")</b></span>
+                    <span>MAC <b>@u.Mac</b></span>
+                    <span>Verbindung <b>@DeviceLook.ConnectionShort(u.Connection)@(u.SignalDbm is { } dbm ? $", {dbm} dBm" : null)</b></span>
+                    <span>Heute <b>@Format.Bytes(u.TodayDownloadBytes)</b></span>
+                </div>
+                @if (_data.Alerts.Count > 1)
+                {
+                    <p class="alert-more">Dazu @Format.Count(_data.Alerts.Count - 1, "weitere offene Warnung", "weitere offene Warnungen"). <a href="warnungen">Alle Warnungen ansehen</a></p>
+                }
+            </div>
+            <div class="alert-actions">
+                <button class="btn" type="button" @onclick="() => DismissAsync(alert!.Id)">Warnung schließen</button>
+                <button class="btn primary" type="button" @onclick="() => Dialogs.OpenAsync(u.Id)">Gerät zuordnen</button>
+            </div>
+        </div>
+    }
+
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Datenverbrauch heute</h2>
+                <span class="muted">Download je Stunde, alle Geräte</span>
+                <button class="btn quiet end" type="button" aria-pressed="@(_asTable ? "true" : "false")" @onclick="() => _asTable = !_asTable">@(_asTable ? "Als Diagramm" : "Als Tabelle")</button>
+            </div>
+            <UsageChart Usage="_data.Usage" Now="Now" AsTable="_asTable" />
+        </div>
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Größte Verbraucher</h2>
+                <span class="muted">heute, Download</span>
+            </div>
+            @if (_top.Count == 0)
+            {
+                <p class="empty">Heute noch kein Verbrauch gemessen.</p>
+            }
+            else
+            {
+                var max = Math.Max(1, _top[0].TodayDownloadBytes);
+                <ol class="rank">
+                    @foreach (var d in _top)
+                    {
+                        <li>
+                            <DeviceDisc IconName="@Icons.For(d)" Unknown="!d.IsKnown" Offline="d.Status == DeviceStatus.Offline" />
+                            <span class="name">@d.Name <span class="faint">· @(d.Person ?? "ohne Person")</span></span>
+                            <span class="val num">@Format.Bytes(d.TodayDownloadBytes)</span>
+                            <span class="track"><span class="fill @(d.IsKnown ? null : "signal")" style="width:@Width(d.TodayDownloadBytes, max)"></span></span>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Neu im Netz</h2>
+            <span class="muted">zuletzt entdeckte Geräte</span>
+            <a class="btn quiet end" href="geraete">Alle Geräte</a>
+        </div>
+        @if (_recent.Count == 0)
+        {
+            <p class="empty"><b>Noch keine Geräte</b>Der erste Netz-Scan läuft. Das dauert etwa zehn Sekunden.</p>
+        }
+        else
+        {
+            <ul class="events">
+                @foreach (var d in _recent)
+                {
+                    <li>
+                        <time class="num" datetime="@d.FirstSeen.ToString("O")">@Format.When(d.FirstSeen, Now)</time>
+                        <DeviceDisc IconName="@Icons.For(d)" Unknown="!d.IsKnown" Offline="d.Status == DeviceStatus.Offline" />
+                        <span class="what">@d.Name@if (!d.IsKnown) {<span class="suffix"> · noch nicht zugeordnet</span>}</span>
+                        <span class="who num">@DeviceLook.ConnectionShort(d.Connection) · @(d.IpAddress ?? "–")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>
+
+@code {
+    private PanelOverview? _data;
+    private List<DeviceRow> _online = [];
+    private List<DeviceRow> _unknown = [];
+    private List<DeviceRow> _top = [];
+    private List<DeviceRow> _recent = [];
+    private DeviceRow? _spotlight;
+    private bool _asTable;
+
+    protected override async Task LoadAsync()
+    {
+        _data = await Queries.GetOverviewAsync();
+        var devices = _data.Devices;
+        _online = devices.Where(d => d.Status == DeviceStatus.Online).ToList();
+        _unknown = devices.Where(d => !d.IsKnown).ToList();
+        _top = devices.Where(d => d.TodayDownloadBytes > 0).OrderByDescending(d => d.TodayDownloadBytes).Take(6).ToList();
+        _recent = devices.OrderByDescending(d => d.FirstSeen).Take(5).ToList();
+
+        // The device behind the newest open alert, preferring one that is online right now.
+        var alerted = _data.Alerts.Select(a => a.DeviceId).ToHashSet();
+        _spotlight = _unknown
+            .Where(d => alerted.Contains(d.Id))
+            .OrderByDescending(d => d.Status == DeviceStatus.Online)
+            .ThenByDescending(d => d.FirstSeen)
+            .FirstOrDefault();
+    }
+
+    private string OfflineNote
+    {
+        get
+        {
+            var offline = _data!.Devices.Where(d => d.Status == DeviceStatus.Offline).Select(d => d.Name).ToList();
+            return offline.Count == 0 ? "alle Geräte erreichbar" : $"Offline: {string.Join(", ", offline)}";
+        }
+    }
+
+    // "33,6 MB" splits into figure and unit for the large display.
+    private static string ValueOf(long bytes) => Format.Bytes(bytes).Split(' ')[0];
+
+    private static string UnitOf(long bytes) => Format.Bytes(bytes).Split(' ')[1];
+
+    private static string Width(long value, long max) =>
+        Math.Max(2, value * 100.0 / max).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private async Task DismissAsync(Guid alertId) => await Commands.ResolveAlertAsync(alertId);
+}

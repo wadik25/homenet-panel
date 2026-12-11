@@ -1,0 +1,28 @@
+@* Three rings like the orbit graph: inner LAN, middle 5 GHz, outer 2.4 GHz. *@
+@if (Ring < 0)
+{
+    <span class="faint">–</span>
+}
+else
+{
+    <svg class="ring-glyph" viewBox="0 0 16 16" aria-hidden="true">
+        @for (var i = 0; i < Radii.Length; i++)
+        {
+            <circle cx="8" cy="8" r="@Radii[i].ToString(System.Globalization.CultureInfo.InvariantCulture)" class="@(i == Ring ? "on" : null)" />
+        }
+    </svg>@DeviceLook.ConnectionShort(Connection)
+}
+
+@code {
+    private static readonly double[] Radii = [2.5, 5, 7.25];
+
+    [Parameter] public ConnectionType Connection { get; set; }
+
+    private int Ring => Connection switch
+    {
+        ConnectionType.Ethernet => 0,
+        ConnectionType.Wifi5GHz => 1,
+        ConnectionType.Wifi24GHz => 2,
+        _ => -1,
+    };
+}

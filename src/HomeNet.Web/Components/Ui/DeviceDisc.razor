@@ -1,0 +1,13 @@
+@* The signature figure: every device is a circle with one stroke icon. *@
+<span class="disc @SizeClass @(Unknown ? "unknown" : Offline ? "off" : null)"><Icon Name="@IconName" /></span>
+
+@code {
+    [Parameter, EditorRequired] public string IconName { get; set; } = "circle-help";
+
+    [Parameter] public bool Unknown { get; set; }
+
+    [Parameter] public bool Offline { get; set; }
+
+    /// <summary>s30, s36 or s44; 32px without.</summary>
+    [Parameter] public string? SizeClass { get; set; }
+}

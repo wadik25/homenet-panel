@@ -1,0 +1,226 @@
+@page "/geraete"
+@inherits LivePage
+@inject PanelQueries Queries
+@inject IdentifyDialogService Dialogs
+@inject DeviceIcons Icons
+
+<PageTitle>Geräte · HomeNet Panel</PageTitle>
+
+<PageHeader Title="Geräte" Sub="Alle Geräte, die das Panel je im Netz gesehen hat" SearchText="@Search" SearchTextChanged="OnSearch" />
+
+<section class="page" aria-label="Geräte">
+    <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Nach Status filtern">
+            @foreach (var (filter, label) in Filters)
+            {
+                <button type="button" aria-pressed="@(_filter == filter ? "true" : "false")" @onclick="() => _filter = filter">
+                    @label <span class="num faint">@_devices.Count(d => Matches(d, filter))</span>
+                </button>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Search))
+        {
+            <span class="filter-note">Suche „@Search“ <button class="btn quiet sm icon" type="button" aria-label="Suche aufheben" @onclick="() => OnSearch(null)"><Icon Name="x" /></button></span>
+        }
+        <span class="end num">@CountText</span>
+    </div>
+    <p class="scroll-hint">Tabelle seitlich wischen für IP, MAC und Verbrauch.</p>
+
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    @foreach (var column in Columns)
+                    {
+                        <th class="@(column.Right ? "r" : null)" aria-sort="@AriaSort(column.Key)">
+                            <button type="button" @onclick="() => SortBy(column.Key)">
+                                @column.Label
+                                @if (_sort == column.Key)
+                                {
+                                    <Icon Name="@(_descending ? "arrow-down" : "arrow-up")" />
+                                }
+                            </button>
+                        </th>
+                    }
+                    <th class="plain"><span class="visually-hidden">Aktion</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Rows)
+                {
+                    var offline = d.Status == DeviceStatus.Offline;
+                    <tr class="@(d.IsKnown ? null : "unknown")">
+                        <td>
+                            <div class="dev">
+                                <DeviceDisc IconName="@Icons.For(d)" Unknown="!d.IsKnown" Offline="offline" SizeClass="s30" />
+                                <div>
+                                    <b>@d.Name<span class="dot state @(d.IsKnown ? offline ? "off" : null : "signal")" aria-hidden="true"></span></b>
+                                    <small>@SubLine(d)</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="@(d.Person is null ? "faint" : null)">@(d.Person ?? "–")</td>
+                        <td class="mono">@(d.IpAddress ?? "–")</td>
+                        <td class="mono">@d.Mac</td>
+                        <td><ConnectionLabel Connection="d.Connection" /></td>
+                        <td><SignalBars Dbm="d.SignalDbm" /></td>
+                        <td class="r num">@Format.BytesOrDash(d.TodayDownloadBytes)</td>
+                        <td class="num @(offline ? "faint" : null)">@(offline ? Format.Ago(d.LastSeen, Now) : "jetzt")</td>
+                        <td><StatusTag IsKnown="d.IsKnown" Status="d.Status" /></td>
+                        <td class="r">
+                            <button class="btn sm" type="button" @onclick="() => Dialogs.OpenAsync(d.Id)" aria-label="@($"{d.Name} {(d.IsKnown ? "bearbeiten" : "zuordnen")}")">
+                                @(d.IsKnown ? "Bearbeiten" : "Zuordnen")
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Rows.Any())
+        {
+            <p class="empty">
+                @if (_devices.Count == 0)
+                {
+                    <b>Noch keine Geräte</b>
+                    <text>Der erste Netz-Scan läuft. Das dauert etwa zehn Sekunden.</text>
+                }
+                else
+                {
+                    <b>Kein Gerät passt</b>
+                    <text>Filter oder Suche ändern.</text>
+                }
+            </p>
+        }
+    </div>
+</section>
+
+@code {
+    private enum StatusFilter { All, Online, Offline, Unknown }
+
+    private sealed record Column(string Key, string Label, bool Right = false);
+
+    private static readonly (StatusFilter, string)[] Filters =
+    [
+        (StatusFilter.All, "Alle"),
+        (StatusFilter.Online, "Online"),
+        (StatusFilter.Offline, "Offline"),
+        (StatusFilter.Unknown, "Unbekannt"),
+    ];
+
+    private static readonly Column[] Columns =
+    [
+        new("name", "Gerät"),
+        new("person", "Person"),
+        new("ip", "IP"),
+        new("mac", "MAC"),
+        new("conn", "Verbindung"),
+        new("signal", "Signal"),
+        new("down", "Heute", Right: true),
+        new("seen", "Zuletzt gesehen"),
+        new("status", "Status"),
+    ];
+
+    [SupplyParameterFromQuery(Name = "suche")]
+    public string? Search { get; set; }
+
+    private IReadOnlyList<DeviceRow> _devices = [];
+    private StatusFilter _filter = StatusFilter.All;
+    private string? _sort;
+    private bool _descending;
+
+    protected override async Task LoadAsync() => _devices = await Queries.GetDevicesAsync();
+
+    private void OnSearch(string? text) => Search = string.IsNullOrWhiteSpace(text) ? null : text;
+
+    private IEnumerable<DeviceRow> Rows
+    {
+        get
+        {
+            var rows = _devices.Where(d => Matches(d, _filter) && MatchesSearch(d));
+            return _sort is null ? rows : Sorted(rows);
+        }
+    }
+
+    private string CountText
+    {
+        get
+        {
+            var shown = Rows.Count();
+            return shown == _devices.Count
+                ? Format.Count(shown, "Gerät", "Geräte")
+                : $"{shown} von {Format.Count(_devices.Count, "Gerät", "Geräten")}";
+        }
+    }
+
+    private static bool Matches(DeviceRow d, StatusFilter filter) => filter switch
+    {
+        StatusFilter.Online => d.Status == DeviceStatus.Online,
+        StatusFilter.Offline => d.Status == DeviceStatus.Offline,
+        StatusFilter.Unknown => !d.IsKnown,
+        _ => true,
+    };
+
+    private bool MatchesSearch(DeviceRow d)
+    {
+        if (string.IsNullOrWhiteSpace(Search))
+        {
+            return true;
+        }
+
+        var term = Search.Trim();
+        return new[] { d.Name, d.ReportedName, d.IpAddress, d.Mac, d.Person }
+            .Any(field => field?.Contains(term, StringComparison.OrdinalIgnoreCase) == true);
+    }
+
+    private static string SubLine(DeviceRow d)
+    {
+        if (d.ReportedName is { } reported && reported != d.Name)
+        {
+            return $"meldet sich als {reported}";
+        }
+
+        return d.HasPrivateMac ? "private MAC" : $"seit {Format.Local(d.FirstSeen).ToString("dd.MM.yyyy", Format.German)} bekannt";
+    }
+
+    private void SortBy(string key)
+    {
+        if (_sort == key)
+        {
+            _descending = !_descending;
+        }
+        else
+        {
+            _sort = key;
+            // Numbers read best biggest first, text A to Z.
+            _descending = key is "down" or "signal" or "seen";
+        }
+    }
+
+    private string? AriaSort(string key) => _sort == key ? _descending ? "descending" : "ascending" : null;
+
+    private IEnumerable<DeviceRow> Sorted(IEnumerable<DeviceRow> rows)
+    {
+        IOrderedEnumerable<DeviceRow> Order<T>(Func<DeviceRow, T> key) =>
+            _descending ? rows.OrderByDescending(key) : rows.OrderBy(key);
+
+        return _sort switch
+        {
+            "name" => Order(d => d.Name.ToUpperInvariant()),
+            "person" => Order(d => d.Person?.ToUpperInvariant() ?? "￿"),
+            "ip" => Order(d => IpKey(d.IpAddress)),
+            "mac" => Order(d => d.Mac),
+            "conn" => Order(d => d.Connection),
+            "signal" => Order(d => d.SignalDbm ?? int.MinValue),
+            "down" => Order(d => d.TodayDownloadBytes),
+            "seen" => Order(d => d.LastSeen),
+            "status" => Order(d => (d.IsKnown, d.Status)),
+            _ => rows,
+        };
+    }
+
+    // Sorts 192.168.1.9 before 192.168.1.10.
+    private static uint IpKey(string? ip) =>
+        IPAddress.TryParse(ip, out var address) && address.GetAddressBytes() is { Length: 4 } b
+            ? (uint)(b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3])
+            : uint.MaxValue;
+}

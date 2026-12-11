@@ -1,0 +1,27 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Fehler · HomeNet Panel</PageTitle>
+
+<PageHeader Title="Etwas ist schiefgelaufen" />
+
+<section class="page" aria-label="Fehler">
+    <div class="panel">
+        <p class="empty">
+            <b>Die Anfrage konnte nicht bearbeitet werden.</b>
+            Läuft die Datenbank? Details stehen im Log des Dienstes.
+            @if (RequestId is not null)
+            {
+                <br /><span class="faint num">Anfrage-ID @RequestId</span>
+            }
+        </p>
+    </div>
+</section>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    protected override void OnInitialized() => RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

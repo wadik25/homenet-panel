@@ -1,0 +1,123 @@
+@* Download per local hour today, one silver series. The current hour is drawn lighter because it is still running. *@
+
+@if (AsTable)
+{
+    <table>
+        <thead>
+            <tr><th class="plain">Stunde</th><th class="plain r">Download</th><th class="plain r">Upload</th></tr>
+        </thead>
+        <tbody>
+            @for (var h = 0; h <= _currentHour; h++)
+            {
+                <tr>
+                    <td class="num">@h–@(h + 1) Uhr@(h == _currentHour ? " (läuft)" : null)</td>
+                    <td class="r num">@Format.BytesOrDash(_down[h])</td>
+                    <td class="r num">@Format.BytesOrDash(_up[h])</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="chart" role="img" aria-label="@Summary">
+        <div class="chart-grid">
+            @foreach (var tick in _ticks)
+            {
+                <div style="bottom:@Percent(tick)"><span class="num">@TickLabel(tick)</span></div>
+            }
+        </div>
+        <div class="bars">
+            @for (var h = 0; h < 24; h++)
+            {
+                var hour = h;
+                if (hour > _currentHour)
+                {
+                    <span class="bar-slot" aria-hidden="true"></span>
+                    continue;
+                }
+
+                <button type="button" class="bar-slot" style="--h:@Percent(_down[hour])"
+                        aria-label="@hour bis @(hour + 1) Uhr: @Format.Bytes(_down[hour]) Download">
+                    <span class="bar @(hour == _currentHour ? "now" : null) @(_down[hour] == 0 ? "zero" : null)" style="height:@Percent(_down[hour])"></span>
+                    <span class="tip" aria-hidden="true"><b class="num">@Format.Bytes(_down[hour])</b>@hour–@(hour + 1) Uhr@(hour == _currentHour ? ", läuft noch" : null)<br />Upload @Format.Bytes(_up[hour])</span>
+                </button>
+            }
+        </div>
+    </div>
+    <div class="chart-x num" aria-hidden="true">
+        @for (var h = 0; h < 24; h++)
+        {
+            <span>@(h % 3 == 0 ? h.ToString(Format.German) : null)</span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public UsageToday Usage { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public bool AsTable { get; set; }
+
+    private readonly long[] _down = new long[24];
+    private readonly long[] _up = new long[24];
+    private long[] _ticks = [];
+    private long _top = 1;
+    private int _currentHour;
+
+    protected override void OnParametersSet()
+    {
+        Array.Clear(_down);
+        Array.Clear(_up);
+        foreach (var hour in Usage.Hours)
+        {
+            var local = Format.Local(hour.Hour).Hour;
+            _down[local] += hour.DownloadBytes;
+            _up[local] += hour.UploadBytes;
+        }
+
+        _currentHour = Format.Local(Now).Hour;
+        (_top, _ticks) = NiceScale(_down.Max());
+    }
+
+    private string Summary
+    {
+        get
+        {
+            var peak = Array.IndexOf(_down, _down.Max());
+            return _down.Max() == 0
+                ? "Download je Stunde heute: noch kein Verbrauch gemessen"
+                : $"Download je Stunde heute, Höchstwert {Format.Bytes(_down[peak])} zwischen {peak} und {peak + 1} Uhr";
+        }
+    }
+
+    // Gridline labels without trailing zeros: "5 MB", not "5,0 MB".
+    private static string TickLabel(long tick) => tick == 0
+        ? "0"
+        : Format.Bytes(tick).Replace(",00\u00a0", "\u00a0", StringComparison.Ordinal).Replace(",0\u00a0", "\u00a0", StringComparison.Ordinal);
+
+    private string Percent(long value) =>
+        (Math.Min(1.0, (double)value / _top) * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    /// <summary>Three or four gridlines at round values (1, 2, 2.5 or 5 times a power of ten).</summary>
+    private static (long Top, long[] Ticks) NiceScale(long max)
+    {
+        if (max <= 0)
+        {
+            return (1_000_000, [0, 500_000, 1_000_000]);
+        }
+
+        var rough = max / 3.0;
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(rough)));
+        var step = new[] { 1, 2, 2.5, 5, 10 }.Select(f => f * magnitude).First(s => s >= rough);
+        var top = (long)(Math.Ceiling(max / step) * step);
+        var ticks = new List<long>();
+        for (var t = 0.0; t <= top + step / 2; t += step)
+        {
+            ticks.Add((long)t);
+        }
+
+        return (top, ticks.ToArray());
+    }
+}

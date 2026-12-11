@@ -1,0 +1,187 @@
+@implements IDisposable
+@inject IdentifyDialogService Dialogs
+@inject PanelQueries Queries
+@inject PanelCommands Commands
+@inject TimeProvider Time
+@inject IJSRuntime JS
+@inject DeviceIcons Icons
+
+<dialog class="dialog" @ref="_dialog" aria-labelledby="identify-title">
+    @if (_device is { } d)
+    {
+        <form @onsubmit="SaveAsync">
+            <div class="dialog-head">
+                <DeviceDisc IconName="@Icons.For(d)" Unknown="!d.IsKnown" Offline="d.Status == DeviceStatus.Offline" SizeClass="s44" />
+                <div>
+                    <h2 id="identify-title">@(d.IsKnown ? d.Name : "Gerät zuordnen")</h2>
+                    <p class="num">@(d.IsKnown ? d.IpAddress ?? d.Mac : d.Name)</p>
+                </div>
+                <button class="btn quiet sm icon" type="button" aria-label="Schließen" @onclick="CloseAsync"><Icon Name="x" /></button>
+            </div>
+
+            <dl class="kv num">
+                <dt>IP</dt><dd>@(d.IpAddress ?? "–")</dd>
+                <dt>MAC</dt><dd>@d.Mac@(d.HasPrivateMac ? " (privat)" : null)</dd>
+                <dt>Verbindung</dt><dd>@DeviceLook.Connection(d.Connection)@(d.SignalDbm is { } dbm ? $", {dbm} dBm" : null)</dd>
+                <dt>Erstmals gesehen</dt><dd>@Format.When(d.FirstSeen, _now)</dd>
+                <dt>Zuletzt gesehen</dt><dd>@(d.Status == DeviceStatus.Online ? "jetzt" : Format.Ago(d.LastSeen, _now))</dd>
+                <dt>Download heute</dt><dd>@Format.Bytes(d.TodayDownloadBytes)</dd>
+                <dt>Upload heute</dt><dd>@Format.Bytes(d.TodayUploadBytes)</dd>
+            </dl>
+
+            <hr class="split" />
+
+            <label class="field">
+                Name
+                <input class="input" @bind="_name" @ref="_nameInput" maxlength="@Device.MaxNameLength"
+                       placeholder="@(d.ReportedName ?? "z. B. Lenas Handy")" autocomplete="off" />
+            </label>
+
+            <div class="field">
+                <label for="identify-person">Person</label>
+                <select id="identify-person" class="select" @bind="_person">
+                    <option value="">Ohne Person</option>
+                    @foreach (var person in _people)
+                    {
+                        <option value="@person.Id">@person.Name</option>
+                    }
+                    <option value="@NewPerson">Neue Person anlegen …</option>
+                </select>
+            </div>
+
+            @if (_person == NewPerson)
+            {
+                <label class="field">
+                    Name der neuen Person
+                    <input class="input" @bind="_newPersonName" maxlength="@HomeNet.Domain.People.Person.MaxNameLength" autocomplete="off" placeholder="z. B. Lena" />
+                </label>
+            }
+
+            @if (d.HasPrivateMac && !d.IsKnown)
+            {
+                <p class="hint">Private MAC: Das Gerät wählt die Adresse selbst. Nach einem Zurücksetzen erscheint es eventuell als neues Gerät.</p>
+            }
+
+            @if (_error is not null)
+            {
+                <p class="error" role="alert"><Icon Name="circle-alert" />@_error</p>
+            }
+
+            <div class="dialog-actions">
+                <button class="btn" type="button" @onclick="CloseAsync">Abbrechen</button>
+                <button class="btn primary" type="submit" disabled="@_busy">@(d.IsKnown ? "Änderungen speichern" : "Gerät zuordnen")</button>
+            </div>
+        </form>
+    }
+</dialog>
+
+@code {
+    private const string NewPerson = "new";
+
+    private ElementReference _dialog;
+    private ElementReference _nameInput;
+    private DotNetObjectReference<IdentifyDialog>? _self;
+    private DeviceRow? _device;
+    private IReadOnlyList<PersonRow> _people = [];
+    private string? _name;
+    private string _person = "";
+    private string? _newPersonName;
+    private string? _error;
+    private bool _busy;
+    private bool _focusName;
+    private DateTimeOffset _now;
+
+    protected override void OnInitialized() => Dialogs.OpenRequested += OpenAsync;
+
+    private async Task OpenAsync(Guid deviceId)
+    {
+        _now = Time.GetUtcNow();
+        var devices = await Queries.GetDevicesAsync();
+        _device = devices.FirstOrDefault(d => d.Id == deviceId);
+        if (_device is null)
+        {
+            return;
+        }
+
+        _people = await Queries.GetPeopleAsync();
+        _name = _device.Name != _device.ReportedName && _device.Name != _device.Mac ? _device.Name : null;
+        _person = _device.PersonId?.ToString() ?? "";
+        _newPersonName = null;
+        _error = null;
+        _busy = false;
+        _focusName = true;
+
+        await InvokeAsync(StateHasChanged);
+        _self ??= DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("homenet.showDialog", _dialog, _self);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusName && _device is not null)
+        {
+            _focusName = false;
+            await _nameInput.FocusAsync();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_device is null || _busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        try
+        {
+            Guid? personId = null;
+            if (_person == NewPerson)
+            {
+                var created = await Commands.CreatePersonAsync(_newPersonName ?? "");
+                if (!created.Succeeded)
+                {
+                    _error = created.Error;
+                    return;
+                }
+
+                personId = created.Id;
+                _people = await Queries.GetPeopleAsync();
+                _person = personId.ToString()!;
+            }
+            else if (Guid.TryParse(_person, out var id))
+            {
+                personId = id;
+            }
+
+            var result = await Commands.IdentifyDeviceAsync(_device.Id, _name, personId);
+            if (!result.Succeeded)
+            {
+                _error = result.Error;
+                return;
+            }
+
+            await CloseAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CloseAsync() => await JS.InvokeVoidAsync("homenet.closeDialog", _dialog);
+
+    [JSInvokable]
+    public Task OnDialogClosed()
+    {
+        _device = null;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Dialogs.OpenRequested -= OpenAsync;
+        _self?.Dispose();
+    }
+}

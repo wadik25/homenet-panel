@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="preload" href="@Assets["fonts/hanken-grotesk-latin.woff2"]" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="icon" href="@Assets["favicon.svg"]" type="image/svg+xml" />
+    <ImportMap />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <div id="blazor-error-ui" class="notice" role="alert" data-nosnippet>
+        <span>Ein Fehler ist aufgetreten. Die Seite neu laden behebt das meist.</span>
+        <a class="btn sm" href="">Neu laden</a>
+    </div>
+    <script src="@Assets["js/panel.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>

@@ -16,9 +16,22 @@ public sealed class Person
 
     public IReadOnlyCollection<Device> Devices => _devices;
 
-    public static Person Create(string name)
+    /// <summary>Longest name a person can have.</summary>
+    public const int MaxNameLength = 60;
+
+    public static Person Create(string name) => new() { Id = Guid.CreateVersion7(), Name = Validate(name) };
+
+    public void Rename(string name) => Name = Validate(name);
+
+    private static string Validate(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        return new Person { Id = Guid.CreateVersion7(), Name = name.Trim() };
+        var trimmed = name.Trim();
+        if (trimmed.Length > MaxNameLength)
+        {
+            throw new ArgumentException($"A name has at most {MaxNameLength} characters.", nameof(name));
+        }
+
+        return trimmed;
     }
 }

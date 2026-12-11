@@ -1,0 +1,20 @@
+@if (Dbm is { } dbm)
+{
+    var level = DeviceLook.SignalLevel(dbm);
+    <span class="signal-bars" aria-hidden="true">
+        @for (var i = 0; i < Heights.Length; i++)
+        {
+            <i class="@(i < level ? "on" : null)" style="height:@(Heights[i])px"></i>
+        }
+    </span><span class="num">@dbm dBm</span>
+}
+else
+{
+    <span class="faint">–</span>
+}
+
+@code {
+    private static readonly int[] Heights = [5, 7, 9, 12];
+
+    [Parameter] public int? Dbm { get; set; }
+}

@@ -1,0 +1,19 @@
+@* Status stays inside the palette: silver dot online, hollow ring offline, yellow unknown. *@
+@if (!IsKnown)
+{
+    <span class="tag signal"><span class="dot signal"></span>Unbekannt@(Status == DeviceStatus.Offline ? ", offline" : null)</span>
+}
+else if (Status == DeviceStatus.Offline)
+{
+    <span class="tag off"><span class="dot off"></span>Offline</span>
+}
+else
+{
+    <span class="tag"><span class="dot"></span>Online</span>
+}
+
+@code {
+    [Parameter] public bool IsKnown { get; set; }
+
+    [Parameter] public DeviceStatus Status { get; set; }
+}

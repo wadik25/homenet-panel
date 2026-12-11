@@ -1,117 +1,46 @@
-using HomeNet.Domain.Devices;
-using HomeNet.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
+using HomeNet.Infrastructure.Panel;
 
 namespace HomeNet.Web.Endpoints;
 
-public enum DeviceStatus
-{
-    Online,
-    Offline,
-}
+public sealed record IdentifyDeviceRequest(string? Name, Guid? PersonId);
 
-public sealed record DeviceDto(
-    Guid Id,
-    string Name,
-    string Mac,
-    bool HasPrivateMac,
-    string? IpAddress,
-    ConnectionType Connection,
-    int? SignalDbm,
-    string? Person,
-    bool IsKnown,
-    DeviceStatus Status,
-    DateTimeOffset FirstSeen,
-    DateTimeOffset LastSeen,
-    long TodayDownloadBytes,
-    long TodayUploadBytes);
+public sealed record PersonRequest(string Name);
 
-public sealed record UsageHourDto(DateTimeOffset Hour, long DownloadBytes, long UploadBytes);
-
-public sealed record UsageTodayDto(DateTimeOffset From, long DownloadBytes, long UploadBytes, IReadOnlyList<UsageHourDto> Hours);
-
-public sealed record AlertDto(Guid Id, string Type, Guid DeviceId, string Device, DateTimeOffset CreatedAt);
-
+/// <summary>JSON API. Thin on purpose: reading and changing happen in <see cref="PanelQueries"/> and <see cref="PanelCommands"/>.</summary>
 public static class DeviceEndpoints
 {
     public static IEndpointRouteBuilder MapDeviceEndpoints(this IEndpointRouteBuilder app)
     {
         var api = app.MapGroup("/api");
-        api.MapGet("/devices", GetDevicesAsync);
-        api.MapGet("/usage/today", GetUsageTodayAsync);
-        api.MapGet("/alerts", GetOpenAlertsAsync);
+
+        api.MapGet("/devices", (PanelQueries queries, CancellationToken ct) => queries.GetDevicesAsync(ct));
+        api.MapPost("/devices/{id:guid}/identify", async (Guid id, IdentifyDeviceRequest request, PanelCommands commands, CancellationToken ct) =>
+            ToHttp(await commands.IdentifyDeviceAsync(id, request.Name, request.PersonId, ct)));
+
+        api.MapGet("/usage/today", (PanelQueries queries, CancellationToken ct) => queries.GetUsageTodayAsync(ct));
+
+        api.MapGet("/alerts", (PanelQueries queries, CancellationToken ct) => queries.GetOpenAlertsAsync(ct));
+        api.MapPost("/alerts/{id:guid}/resolve", async (Guid id, PanelCommands commands, CancellationToken ct) =>
+            ToHttp(await commands.ResolveAlertAsync(id, ct)));
+
+        api.MapGet("/people", (PanelQueries queries, CancellationToken ct) => queries.GetPeopleAsync(ct));
+        api.MapPost("/people", async (PersonRequest request, PanelCommands commands, CancellationToken ct) =>
+        {
+            var result = await commands.CreatePersonAsync(request.Name, ct);
+            return result.Succeeded ? Results.Created($"/api/people/{result.Id}", new { result.Id }) : ToHttp(result);
+        });
+        api.MapPut("/people/{id:guid}", async (Guid id, PersonRequest request, PanelCommands commands, CancellationToken ct) =>
+            ToHttp(await commands.RenamePersonAsync(id, request.Name, ct)));
+        api.MapDelete("/people/{id:guid}", async (Guid id, PanelCommands commands, CancellationToken ct) =>
+            ToHttp(await commands.DeletePersonAsync(id, ct)));
+
         return app;
     }
 
-    private static async Task<IReadOnlyList<DeviceDto>> GetDevicesAsync(HomeNetDbContext db, TimeProvider time, CancellationToken cancellationToken)
+    private static IResult ToHttp(CommandResult result) => result.Status switch
     {
-        var now = time.GetUtcNow();
-        var from = StartOfLocalDay(now, time.LocalTimeZone);
-        var devices = await db.Devices.AsNoTracking().Include(d => d.Person).ToListAsync(cancellationToken);
-        var usage = await db.UsageHours.AsNoTracking()
-            .Where(u => u.HourStart >= from)
-            .GroupBy(u => u.DeviceId)
-            .Select(g => new { DeviceId = g.Key, Down = g.Sum(u => u.DownloadBytes), Up = g.Sum(u => u.UploadBytes) })
-            .ToDictionaryAsync(u => u.DeviceId, cancellationToken);
-
-        return devices
-            .Select(d =>
-            {
-                usage.TryGetValue(d.Id, out var today);
-                return new DeviceDto(
-                    d.Id,
-                    d.DisplayName,
-                    d.Mac.ToString(),
-                    d.HasPrivateMac,
-                    d.LastIpAddress?.ToString(),
-                    d.Connection,
-                    d.SignalDbm,
-                    d.Person?.Name,
-                    d.IsKnown,
-                    d.IsOnline(now) ? DeviceStatus.Online : DeviceStatus.Offline,
-                    d.FirstSeen,
-                    d.LastSeen,
-                    today?.Down ?? 0,
-                    today?.Up ?? 0);
-            })
-            .OrderBy(d => d.IsKnown)
-            .ThenBy(d => d.Status)
-            .ThenByDescending(d => d.TodayDownloadBytes)
-            .ToList();
-    }
-
-    private static async Task<UsageTodayDto> GetUsageTodayAsync(HomeNetDbContext db, TimeProvider time, CancellationToken cancellationToken)
-    {
-        var from = StartOfLocalDay(time.GetUtcNow(), time.LocalTimeZone);
-        // EF cannot translate OrderBy over a record constructor's property:
-        // group and sort in the database, then map to the DTO in memory.
-        var rows = await db.UsageHours.AsNoTracking()
-            .Where(u => u.HourStart >= from)
-            .GroupBy(u => u.HourStart)
-            .Select(g => new { Hour = g.Key, Down = g.Sum(u => u.DownloadBytes), Up = g.Sum(u => u.UploadBytes) })
-            .OrderBy(h => h.Hour)
-            .ToListAsync(cancellationToken);
-        var hours = rows.Select(r => new UsageHourDto(r.Hour, r.Down, r.Up)).ToList();
-
-        return new UsageTodayDto(from, hours.Sum(h => h.DownloadBytes), hours.Sum(h => h.UploadBytes), hours);
-    }
-
-    private static async Task<IReadOnlyList<AlertDto>> GetOpenAlertsAsync(HomeNetDbContext db, CancellationToken cancellationToken)
-    {
-        var alerts = await db.Alerts.AsNoTracking()
-            .Include(a => a.Device)
-            .Where(a => a.ResolvedAt == null)
-            .OrderByDescending(a => a.CreatedAt)
-            .ToListAsync(cancellationToken);
-
-        return alerts.Select(a => new AlertDto(a.Id, a.Type.ToString(), a.DeviceId, a.Device?.DisplayName ?? string.Empty, a.CreatedAt)).ToList();
-    }
-
-    /// <summary>Midnight of the current local day, as UTC (usage is stored in UTC hours).</summary>
-    internal static DateTimeOffset StartOfLocalDay(DateTimeOffset now, TimeZoneInfo zone)
-    {
-        var local = TimeZoneInfo.ConvertTime(now, zone);
-        var midnight = new DateTime(local.Year, local.Month, local.Day, 0, 0, 0, DateTimeKind.Unspecified);
-        return new DateTimeOffset(midnight, zone.GetUtcOffset(midnight)).ToUniversalTime();
-    }
+        CommandStatus.Ok => Results.NoContent(),
+        CommandStatus.NotFound => Results.Problem(result.Error, statusCode: StatusCodes.Status404NotFound),
+        _ => Results.Problem(result.Error, statusCode: StatusCodes.Status400BadRequest),
+    };
 }

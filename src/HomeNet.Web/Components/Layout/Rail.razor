@@ -1,0 +1,117 @@
+@using HomeNet.Domain.Observations
+@implements IDisposable
+@inject PanelQueries Queries
+@inject CollectionSignal Signal
+@inject TimeProvider Time
+@inject IEnumerable<IDeviceSource> Sources
+
+<aside class="rail" aria-label="Hauptnavigation">
+    <a class="brand" href="" aria-label="HomeNet Panel, Übersicht">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="11" fill="none" stroke="#D9DADC" stroke-width="1.75" />
+            <circle cx="16" cy="16" r="4.5" fill="#D9DADC" />
+            <circle cx="23.8" cy="8.2" r="3.4" fill="#FFC93C" stroke="#1F2023" stroke-width="2" />
+        </svg>
+        <span class="brand-name">HomeNet <span>Panel</span></span>
+    </a>
+
+    <nav class="nav">
+        <span class="nav-label">Netz</span>
+        <NavLink href="" Match="NavLinkMatch.All"><Icon Name="layout-dashboard" /><span>Übersicht</span></NavLink>
+        <NavLink href="geraete"><Icon Name="monitor-smartphone" /><span>Geräte</span><span class="count num">@_counts?.Devices</span></NavLink>
+        <NavLink href="personen"><Icon Name="users" /><span>Personen</span><span class="count num">@_counts?.People</span></NavLink>
+        <NavLink href="warnungen">
+            <Icon Name="bell" /><span>Warnungen</span>
+            @if (_counts is { OpenAlerts: > 0 } counts)
+            {
+                <span class="count signal num" aria-label="@Format.Count(counts.OpenAlerts, "offene Warnung", "offene Warnungen")">@counts.OpenAlerts</span>
+            }
+        </NavLink>
+    </nav>
+
+    <div class="rail-foot">
+        <div class="source" role="status">
+            @if (HasRouter)
+            {
+                var router = Status("starlink-router");
+                <div class="source-row">
+                    <span class="dot @(router is { Succeeded: true } ? null : "off")"></span>
+                    <span>@(router switch
+                    {
+                        null => "Starlink-Router wird abgefragt",
+                        { Succeeded: true } => "Starlink-Router verbunden",
+                        _ => "Starlink-Router nicht erreichbar",
+                    })</span>
+                </div>
+            }
+            @{ var scan = Status("network-scan"); }
+            <div class="source-row">
+                <span class="dot @(scan is { Succeeded: true } ? null : "off")"></span>
+                @if (scan is null)
+                {
+                    <span>Erster Netz-Scan läuft</span>
+                }
+                else if (!scan.Succeeded)
+                {
+                    <span>Netz-Scan fehlgeschlagen</span>
+                }
+                else
+                {
+                    <span>Netz-Scan vor <span class="num">@Format.Seconds(_now - scan.At)</span>&nbsp;s</span>
+                }
+            </div>
+        </div>
+    </div>
+</aside>
+
+@code {
+    private PanelCounts? _counts;
+    private DateTimeOffset _now;
+    private PeriodicTimer? _clock;
+
+    private bool HasRouter => Sources.Any(s => s.Name == "starlink-router");
+
+    private SourceStatus? Status(string name) => Signal.Sources.GetValueOrDefault(name);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _now = Time.GetUtcNow();
+        _counts = await Queries.GetCountsAsync();
+        Signal.Changed += OnSignal;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ = TickAsync();
+        }
+    }
+
+    // Keeps "Netz-Scan vor 12 s" honest between collector runs.
+    private async Task TickAsync()
+    {
+        _clock = new PeriodicTimer(TimeSpan.FromSeconds(5), Time);
+        while (await _clock.WaitForNextTickAsync())
+        {
+            await InvokeAsync(() =>
+            {
+                _now = Time.GetUtcNow();
+                StateHasChanged();
+            });
+        }
+    }
+
+    private void OnSignal() => _ = InvokeAsync(async () =>
+    {
+        _now = Time.GetUtcNow();
+        _counts = await Queries.GetCountsAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        Signal.Changed -= OnSignal;
+        _clock?.Dispose();
+    }
+}

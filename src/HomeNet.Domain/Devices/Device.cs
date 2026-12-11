@@ -80,10 +80,19 @@ public sealed class Device
         }
     }
 
+    /// <summary>Longest name the owner can give a device.</summary>
+    public const int MaxNameLength = 100;
+
     /// <summary>The owner names the device and assigns it to a person (or to nobody).</summary>
     public void Identify(string? customName, Person? person)
     {
-        CustomName = string.IsNullOrWhiteSpace(customName) ? null : customName.Trim();
+        var name = string.IsNullOrWhiteSpace(customName) ? null : customName.Trim();
+        if (name?.Length > MaxNameLength)
+        {
+            throw new ArgumentException($"A device name has at most {MaxNameLength} characters.", nameof(customName));
+        }
+
+        CustomName = name;
         Person = person;
         PersonId = person?.Id;
         IsKnown = true;

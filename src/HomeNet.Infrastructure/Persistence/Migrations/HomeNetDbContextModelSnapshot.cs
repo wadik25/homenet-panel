@@ -75,8 +75,8 @@ namespace HomeNet.Infrastructure.Persistence.Migrations
                         .HasColumnName("connection");
 
                     b.Property<string>("CustomName")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("custom_name");
 
                     b.Property<DateTimeOffset>("FirstSeen")
@@ -135,12 +135,16 @@ namespace HomeNet.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
                         .HasColumnName("name");
 
                     b.HasKey("Id")
                         .HasName("pk_people");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_people_name");
 
                     b.ToTable("people", (string)null);
                 });

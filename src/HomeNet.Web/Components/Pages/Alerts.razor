@@ -1,0 +1,95 @@
+@page "/warnungen"
+@inherits LivePage
+@inject PanelQueries Queries
+@inject PanelCommands Commands
+@inject IdentifyDialogService Dialogs
+@inject DeviceIcons Icons
+
+<PageTitle>Warnungen · HomeNet Panel</PageTitle>
+
+<PageHeader Title="Warnungen" Sub="@(_alerts.Count == 0 ? "Keine offenen Warnungen" : Format.Count(_alerts.Count, "offene Warnung", "offene Warnungen"))" />
+
+<section class="page" aria-label="Warnungen">
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-head"><h2>Offen</h2><span class="muted">neueste zuerst</span></div>
+            @if (_alerts.Count == 0)
+            {
+                <p class="empty"><b>Alles erledigt</b>Neue Geräte erscheinen hier, sobald der Netz-Scan sie findet.</p>
+            }
+            else
+            {
+                <ul class="alert-list">
+                    @foreach (var a in _alerts)
+                    {
+                        var offline = a.DeviceStatus == DeviceStatus.Offline;
+                        <li>
+                            <DeviceDisc IconName="@IconOf(a)" Unknown="true" SizeClass="s36" />
+                            <div>
+                                <b>Neues Gerät: @a.Device</b>
+                                <p class="num">@Details(a)</p>
+                            </div>
+                            <div class="when">
+                                <time class="num" datetime="@a.CreatedAt.ToString("O")" title="entdeckt">@Format.When(a.CreatedAt, Now)</time>
+                                <span class="tag @(offline ? "off" : null)"><span class="dot @(offline ? "off" : null)"></span>@(offline ? "Offline" : "Online")</span>
+                            </div>
+                            <div class="actions">
+                                <button class="btn quiet sm" type="button" @onclick="() => Commands.ResolveAlertAsync(a.Id)" aria-label="Warnung zu @a.Device schließen">Schließen</button>
+                                <button class="btn sm" type="button" @onclick="() => Dialogs.OpenAsync(a.DeviceId)" aria-label="@a.Device zuordnen">Zuordnen</button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2>So warnt das Panel</h2><span class="muted">Regeln dieser Version</span></div>
+            <div class="rules">
+                <div class="rule">
+                    <b>Neues Gerät im Netz</b>
+                    <p>Jede MAC-Adresse, die das Panel zum ersten Mal sieht, löst eine Warnung aus. Grundlage sind der Netz-Scan und die Geräteliste des Routers.</p>
+                </div>
+                <div class="rule">
+                    <b>Erledigt durch Zuordnen</b>
+                    <p>Sobald du einem Gerät einen Namen oder eine Person gibst, gilt es als bekannt, und seine Warnung schließt sich von selbst.</p>
+                </div>
+                <div class="rule">
+                    <b>Schließen ohne Zuordnen</b>
+                    <p>Für Besuch: Die Warnung verschwindet, das Gerät bleibt in der Liste als unbekannt markiert.</p>
+                </div>
+                <div class="rule">
+                    <b>Private MAC-Adressen</b>
+                    <p>Viele Handys nutzen je WLAN eine zufällige Adresse. Setzt jemand sein Handy zurück, erscheint es eventuell als neues Gerät.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<AlertRow> _alerts = [];
+
+    private Dictionary<Guid, DeviceRow> _devices = [];
+
+    protected override async Task LoadAsync()
+    {
+        _alerts = await Queries.GetOpenAlertsAsync();
+        _devices = (await Queries.GetDevicesAsync()).ToDictionary(d => d.Id);
+    }
+
+    private string IconOf(AlertRow alert) =>
+        _devices.TryGetValue(alert.DeviceId, out var device) ? Icons.For(device) : DeviceLook.Guess(alert.Device);
+
+    private string Details(AlertRow a)
+    {
+        var parts = new List<string>();
+        if (a.Connection != ConnectionType.Unknown)
+        {
+            parts.Add(DeviceLook.ConnectionShort(a.Connection));
+        }
+
+        parts.Add(a.IpAddress ?? "keine IP");
+        parts.Add(a.HasPrivateMac ? $"{a.Mac}\u00a0(privat)" : a.Mac);
+        return string.Join(" · ", parts);
+    }
+}

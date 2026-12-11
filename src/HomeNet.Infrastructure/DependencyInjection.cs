@@ -1,6 +1,7 @@
 using HomeNet.Domain.Observations;
 using HomeNet.Infrastructure.Collection;
 using HomeNet.Infrastructure.Configuration;
+using HomeNet.Infrastructure.Panel;
 using HomeNet.Infrastructure.Persistence;
 using HomeNet.Infrastructure.Scanning;
 using HomeNet.Infrastructure.Starlink;
@@ -21,9 +22,12 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        services.AddDbContext<HomeNetDbContext>(db => db
+        // A factory, because Blazor Server keeps one scope per browser tab for a long time:
+        // every query and command creates its own short-lived context instead.
+        services.AddDbContextFactory<HomeNetDbContext>(db => db
             .UseNpgsql(BuildConnectionString(configuration))
             .UseSnakeCaseNamingConvention());
+        services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<HomeNetDbContext>>().CreateDbContext());
 
         services.AddOptions<HomeNetOptions>().Configure(options =>
         {
@@ -44,6 +48,9 @@ public static class DependencyInjection
         }
 
         services.AddScoped<DeviceTracker>();
+        services.AddSingleton<CollectionSignal>();
+        services.AddSingleton<PanelQueries>();
+        services.AddSingleton<PanelCommands>();
         services.AddSingleton<CollectorWorker>();
         services.AddHostedService(sp => sp.GetRequiredService<CollectorWorker>());
         return services;

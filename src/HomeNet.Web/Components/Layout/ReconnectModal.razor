@@ -1,0 +1,13 @@
+<script type="module" src="@Assets["Components/Layout/ReconnectModal.razor.js"]"></script>
+
+<dialog id="components-reconnect-modal" data-nosnippet>
+    <div class="notice" role="status">
+        <span class="components-reconnect-first-attempt-visible">Verbindung zum Panel unterbrochen. Verbinde neu …</span>
+        <span class="components-reconnect-repeated-attempt-visible">Noch keine Verbindung. Nächster Versuch in <span id="components-seconds-to-next-attempt" class="num"></span>&nbsp;s.</span>
+        <span class="components-reconnect-failed-visible">Das Panel ist nicht erreichbar. Läuft der Dienst noch?</span>
+        <button id="components-reconnect-button" class="btn sm components-reconnect-failed-visible" type="button">Erneut versuchen</button>
+        <span class="components-pause-visible">Die Sitzung wurde vom Server pausiert.</span>
+        <span class="components-resume-failed-visible">Die Sitzung ließ sich nicht fortsetzen. Bitte die Seite neu laden.</span>
+        <button id="components-resume-button" class="btn sm components-pause-visible components-resume-failed-visible" type="button">Fortsetzen</button>
+    </div>
+</dialog>

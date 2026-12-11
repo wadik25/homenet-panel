@@ -4,7 +4,7 @@
 
 A self-hosted dashboard for the home network, built with C# and .NET. It shows which devices are online and how much data each one uses, warns about unknown devices and lets you group devices by person.
 
-> **Status:** Backend, first slice. Devices are discovered, enriched with router data, stored in PostgreSQL and exposed through a small JSON API. The Blazor frontend follows ([design mockup](docs/design/mockup/index.html)).
+> **Status:** Devices are discovered, enriched with router data and stored in PostgreSQL. A Blazor interface shows the network live and lets you name devices, group them by person and handle alerts. Next: the network graph page from the [design mockup](docs/design/mockup/index.html).
 
 ## Goals
 
@@ -21,7 +21,7 @@ A self-hosted dashboard for the home network, built with C# and .NET. It shows w
 | Database | PostgreSQL 18, Entity Framework Core 10 (Npgsql) |
 | Router access | gRPC (Grpc.Net.Client) |
 | Tests | xUnit v3 |
-| Frontend (planned) | Blazor |
+| Frontend | Blazor (Interactive Server), plain CSS from the project's own design system |
 | Local infrastructure | Podman or Docker (Compose) |
 
 ## How it works
@@ -46,11 +46,23 @@ StarlinkRouter ─┘     (one sighting         (new device → alert,
 - **Counter direction:** `rx_stats` is what the client *downloads*, `tx_stats` what it uploads. Verified with a 30 MB test download.
 - **Counters lag and reset:** the values are 20–40 seconds behind and start at zero on every reconnect. Usage is therefore the difference between two readings, and a smaller value counts as a reset.
 
+### Interface
+
+Blazor Server renders the pages on the server and keeps the browser up to date over one SignalR connection. After every collector run the open pages reload by themselves, without polling.
+
+- **Übersicht (overview):** devices online, unknown devices, usage today per hour, top consumers, the newest unknown device with its actions.
+- **Geräte (devices):** sortable table with status filter and search (`/` jumps to the search field).
+- **Personen (people):** create, rename and delete people; devices without a person.
+- **Warnungen (alerts):** open alerts, identify or dismiss.
+
+Identifying a device (name and optionally a person) marks it as known and closes its alert. The design follows [DESIGN.md](DESIGN.md): graphite and silver, yellow only for the main action and for unknown devices.
+
 ### Domain rules
 
 - A device is identified by its MAC address. Phones often use a private (randomised) MAC per network; the panel flags these.
 - A device is **online** if it was seen in the last 5 minutes.
 - A new MAC creates an open **alert** until the device is identified (name and optionally a person).
+- The router itself (the configured `STARLINK_ROUTER_ADDRESS`) is known from the start as "Starlink-Router" and never raises an alert.
 - Usage is stored in hourly buckets (UTC) per device.
 
 ## API
@@ -59,7 +71,11 @@ StarlinkRouter ─┘     (one sighting         (new device → alert,
 |---|---|
 | `GET /api/devices` | all devices with status, connection, signal and today's usage |
 | `GET /api/usage/today` | total usage today, per hour |
+| `POST /api/devices/{id}/identify` | name a device and assign a person: `{ "name": "...", "personId": null }` |
 | `GET /api/alerts` | open alerts |
+| `POST /api/alerts/{id}/resolve` | close an alert without identifying the device |
+| `GET /api/people` | people with device count and today's usage |
+| `POST /api/people`, `PUT /api/people/{id}`, `DELETE /api/people/{id}` | create, rename, delete a person (devices stay, without owner) |
 
 ## Getting started
 
@@ -77,7 +93,7 @@ podman compose up -d      # or: docker compose up -d
 dotnet tool restore
 dotnet ef database update -p src/HomeNet.Infrastructure -s src/HomeNet.Web
 
-# 4. Start the backend (http://localhost:5100/api/devices)
+# 4. Start the panel (http://localhost:5100)
 dotnet run --project src/HomeNet.Web
 
 # Tests
@@ -92,8 +108,8 @@ The database only listens on `127.0.0.1`, so it is not reachable from other devi
 homenet-panel/
 ├── src/
 │   ├── HomeNet.Domain/          entities and rules, no dependencies
-│   ├── HomeNet.Infrastructure/  database, network scanner, Starlink client, background worker
-│   └── HomeNet.Web/             ASP.NET Core host and API endpoints
+│   ├── HomeNet.Infrastructure/  database, network scanner, Starlink client, background worker, panel queries and commands
+│   └── HomeNet.Web/             ASP.NET Core host: Blazor pages, API endpoints, CSS
 ├── tests/HomeNet.Tests/         unit tests
 ├── docs/design/                 design mockup and sketches
 ├── compose.yaml                 local PostgreSQL

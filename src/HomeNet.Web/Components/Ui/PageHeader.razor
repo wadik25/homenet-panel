@@ -1,0 +1,50 @@
+@inject NavigationManager Navigation
+
+<header class="topbar">
+    <div>
+        <h1 tabindex="-1">@Title</h1>
+        @if (Sub is not null)
+        {
+            <p class="sub">@Sub</p>
+        }
+    </div>
+    <div class="topbar-actions">
+        <form class="search" role="search" @onsubmit="Submit">
+            <Icon Name="search" />
+            <label class="visually-hidden" for="search">Geräte suchen</label>
+            <input id="search" type="search" placeholder="Gerät, IP, MAC suchen" autocomplete="off" data-search
+                   value="@SearchText" @oninput="OnInputAsync" />
+            <span class="kbd" aria-hidden="true">/</span>
+        </form>
+    </div>
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public string? Sub { get; set; }
+
+    /// <summary>Set by the devices page, which filters while typing. Elsewhere Enter opens the devices page.</summary>
+    [Parameter] public string? SearchText { get; set; }
+
+    [Parameter] public EventCallback<string> SearchTextChanged { get; set; }
+
+    private string _typed = "";
+
+    private async Task OnInputAsync(ChangeEventArgs e)
+    {
+        _typed = e.Value?.ToString() ?? "";
+        if (SearchTextChanged.HasDelegate)
+        {
+            await SearchTextChanged.InvokeAsync(_typed);
+        }
+    }
+
+    private void Submit()
+    {
+        if (!SearchTextChanged.HasDelegate && !string.IsNullOrWhiteSpace(_typed))
+        {
+            Navigation.NavigateTo($"geraete?suche={Uri.EscapeDataString(_typed.Trim())}");
+        }
+    }
+}

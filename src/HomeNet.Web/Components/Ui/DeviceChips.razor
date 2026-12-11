@@ -1,0 +1,27 @@
+@inject IdentifyDialogService Dialogs
+@inject DeviceIcons Icons
+
+@if (Devices.Count == 0)
+{
+    <p class="hint">@Empty</p>
+}
+else
+{
+    <div class="chips">
+        @foreach (var d in Devices)
+        {
+            <button type="button" class="chip @(d.IsKnown ? null : "unknown")" @onclick="() => Dialogs.OpenAsync(d.Id)"
+                    aria-label="@($"{d.Name}, {(d.Status == DeviceStatus.Online ? "online" : "offline")}{(d.IsKnown ? "" : ", unbekannt")}, bearbeiten")">
+                <span class="dot @(d.IsKnown ? d.Status == DeviceStatus.Offline ? "off" : null : "signal")"></span>
+                <Icon Name="@Icons.For(d)" />
+                <span>@d.Name</span>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DeviceRow> Devices { get; set; } = [];
+
+    [Parameter] public string? Empty { get; set; }
+}

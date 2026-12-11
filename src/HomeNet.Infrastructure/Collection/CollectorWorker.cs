@@ -14,6 +14,7 @@ public sealed partial class CollectorWorker(
     IEnumerable<IDeviceSource> sources,
     IOptions<HomeNetOptions> options,
     TimeProvider time,
+    CollectionSignal signal,
     ILogger<CollectorWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -37,6 +38,7 @@ public sealed partial class CollectorWorker(
         var result = await tracker.ApplyAsync(merged, time.GetUtcNow(), cancellationToken);
 
         LogRun(logger, result.DevicesSeen, result.NewDevices, result.DownloadBytes / 1_000_000.0, result.UploadBytes / 1_000_000.0);
+        signal.Collected(time.GetUtcNow());
     }
 
     private async Task<IReadOnlyList<NetworkObservation>> ObserveSafelyAsync(IDeviceSource source, CancellationToken cancellationToken)
@@ -45,11 +47,13 @@ public sealed partial class CollectorWorker(
         {
             var observations = await source.ObserveAsync(cancellationToken);
             LogSourceResult(logger, source.Name, observations.Count);
+            signal.Report(new SourceStatus(source.Name, true, observations.Count, time.GetUtcNow()));
             return observations;
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             LogSourceFailed(logger, exception, source.Name);
+            signal.Report(new SourceStatus(source.Name, false, 0, time.GetUtcNow()));
             return [];
         }
     }
